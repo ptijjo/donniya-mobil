@@ -1,0 +1,44 @@
+---
+description: Modularité obligatoire — features, ui, api, pas de fourre-tout
+alwaysApply: true
+---
+
+# Modularité (obligatoire)
+
+## Principe
+Une responsabilité = un module. **Aucun** `utils.ts` fourre-tout. **Aucun** métier dans `app/_layout.tsx`.
+
+## `app/` — écrans uniquement
+Fichiers route Expo Router : composition + branchement des hooks.  
+**Interdit** dans `app/` : `fetch`, SecureStore, schémas Zod d’API, tokens de thème hardcodés.
+
+## `src/features/<domaine>/`
+```
+src/features/auth/
+├── api.ts              # appels + Zod (contrat donniya-api)
+├── hooks.ts            # useLogin, useRegister, useSessions…
+├── types.ts
+├── components/         # SessionRow, etc. (pas le Button générique)
+└── __tests__/
+```
+- Nouveau `src/features/*` : **approbation explicite** (sauf liste **02** / **08**).
+- Une feature n’importe pas les `components/` d’une autre ; partager via `src/ui` ou `src/lib`.
+
+## `src/api` — HTTP transversal
+`client.ts`, `envelope.ts`, `errors.ts`, `refresh.ts`.  
+Pas d’URL métier ici (`/auth/login` vit dans `features/auth/api.ts`).
+
+## `src/ui` vs feature
+| Besoin | Où |
+|--------|----|
+| Bouton, champ, écran, erreur | `src/ui` |
+| Ligne de session, carte post | `features/<x>/components` |
+| Couleur, spacing, typo | `src/theme` |
+| Politique mot de passe | `src/lib` |
+
+## Checklist feature
+- [ ] Test d’intégration rouge d’abord
+- [ ] Zod aligné DTO API
+- [ ] Écran sans `fetch`
+- [ ] Composant générique remonté dans `src/ui` s’il est dupliqué
+- [ ] Pas de nouvelle dépendance majeure sans OK

@@ -1,0 +1,51 @@
+---
+description: Auth Bearer, stockage sécurisé, refresh JSON, pas d’invité, hygiène secrets
+alwaysApply: true
+---
+
+# Auth & sécurité (haute)
+
+## Contrat API (`donniya-api`)
+- Accès : header `Authorization: Bearer <accessToken>`.
+- Refresh / logout : **corps JSON** `{ "refreshToken": "..." }` — jamais en header.
+- Register : **aucun** token tant que l’email n’est pas vérifié.
+- Pas de catalogue / feed / profil **invité**.
+
+## Stockage (obligatoire)
+- Access + refresh + `sessionId` : **`expo-secure-store`** (Keychain / Keystore) uniquement.
+- **Interdit** : `AsyncStorage`, MMKV, SecureStore pour autre chose que secrets, logs de tokens, copie presse-papiers des tokens.
+
+```ts
+// ❌ BAD
+await AsyncStorage.setItem('token', accessToken);
+
+// ✅ GOOD
+await SecureStore.setItemAsync('accessToken', accessToken, {
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
+});
+```
+
+## Refresh (single-flight)
+1. `401` → un seul `POST /auth/refresh` à la fois (file d’attente des requêtes).
+2. Succès → persister les 3 champs, rejouer la requête.
+3. Échec → purge SecureStore + redirection login.
+4. Ne jamais lancer 2 refresh en parallèle.
+
+## Écran / deep links
+- Scheme : `donniya://` (aligné `APP_DEEP_LINK_SCHEME` API).
+- Après verify-email : deep link `donniya://login` — **pas** d’auto-login.
+- Reset password : écran qui envoie `{ token, newPassword }` à `POST /auth/reset-password`.
+
+## Mot de passe (identique API)
+Min 8, 1 majuscule, 1 minuscule, 1 chiffre, 1 symbole. Valider **côté client** (UX) ; l’API reste la source de vérité.
+
+## Hygiène
+- HTTPS uniquement en prod (`EXPO_PUBLIC_API_URL`).
+- Timeout + abort sur chaque requête.
+- Ne jamais logger body auth, tokens, mot de passe.
+- Logout : `POST /auth/logout` + **toujours** effacer SecureStore (même si l’API échoue).
+- Sessions : `GET /auth/sessions`, `DELETE /auth/sessions/:id` (max 3 appareils, FIFO côté API).
+- Codes `403` à brancher : `email_not_verified`, `registration_expired`, `banned`.
+
+## Interdit
+Certificate pinning custom, root detection, obfuscation maison — **sans OK**. Priorité : SecureStore + refresh robuste + zéro fuite de secrets.

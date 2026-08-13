@@ -1,0 +1,36 @@
+---
+description: Obligations absolues — TDD, lecture des règles, modules, approbations
+alwaysApply: true
+---
+
+# Obligations (non négociables)
+
+## Avant toute action
+1. Lire **00.Objectif**, **01.Obligations**, et les autres règles `.cursor/rules/` pertinentes.
+2. Lire **08.MVP-Perimetre** : rien hors périmètre sans approbation.
+3. Identifier le **module** (`src/features/<domaine>/`). **Aucun nouveau feature-module** sans **OK explicite**.
+4. Flux multi-étapes (register, login+refresh, reset) : commenter les **étapes numérotées** dans le hook / service.
+
+## TDD obligatoire
+1. Écrire le test **avant** le comportement (intégration en priorité pour l’API et l’auth).
+2. Cycle : rouge → vert → refactor.
+3. Pas de code de production sans test qui échoue d’abord (sauf `app.json` / wiring `app/_layout.tsx` documenté comme exception minimale).
+4. Couverture minimale : **≥ 80 %** sur `src/` (hors generated / assets). CI échoue en dessous.
+
+## Découpage
+- Voir **10.Modularite**.
+- Écran fin → hook → service API → client HTTP.
+- UI réutilisable uniquement dans `src/ui/` (design system) ou `src/features/<x>/components/`.
+- Types / Zod : coller aux DTOs de `donniya-api` (`data` / `error.code` / `error.message`).
+- IDs métier = **CUID `string`**, jamais `number`.
+
+## Approbations requises
+- Nouveau module `src/features/*` hors liste **02** / **08**
+- Nouvelle dépendance majeure (état global, nav, liste, auth biométrique…)
+- Feature hors **08.MVP-Perimetre**
+- Choix du logo / icône / splash
+- Désactiver la New Architecture
+
+## Communication
+- Réponses en **français**.
+- Ne jamais committer `.env`, tokens, secrets.

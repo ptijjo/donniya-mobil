@@ -1,0 +1,35 @@
+---
+description: Fluidité 60 fps — New Arch, FlashList, Query, Reanimated, JS thread
+globs: app/**/*.tsx,src/**/*.tsx
+alwaysApply: false
+---
+
+# Performance & fluidité
+
+## Objectif
+60 fps au scroll et aux transitions. Le JS thread ne doit pas parser du JSON lourd ni filtrer des listes pendant le geste.
+
+## Listes
+- **FlashList** + `keyExtractor` stable (CUID).
+- `estimatedItemSize` obligatoire.
+- Item = composant mémoïsé ; pas de closure instable (handlers via `useCallback` ou données d’item).
+- Pagination Query (`useInfiniteQuery`) ; pas charger tout le feed.
+
+## Rendu
+- New Architecture + Hermes (défaut SDK 54) : ne pas désactiver.
+- Images : `expo-image` + cache + taille connue (anti-layout jump).
+- Skeletons (`src/ui/Skeleton`) pendant le fetch ; pas d’écran blanc.
+- Éviter `useMemo`/`memo` « au cas où » — seulement si liste / calcul mesuré.
+
+## Animations
+- Reanimated 4 / worklets. **Interdit** : `LayoutAnimation` + setState lourd, JS `setInterval` pour l’UI.
+
+## Réseau
+- TanStack Query : `staleTime` raisonnable, pas de refetch au focus agressif sur le feed.
+- Annuler les requêtes au unmount (AbortSignal dans le client).
+- Pas de waterfall : prefetch au gate auth si l’écran suivant est certain.
+
+## Interdit
+- `ScrollView` + `.map()` sur des collections serveur.
+- JSON.parse / formatage de dates dans le render d’une row.
+- Console.log en production (strip / `__DEV__`).

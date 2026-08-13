@@ -1,0 +1,38 @@
+---
+description: TDD, tests d’intégration API/auth/écrans, MSW, couverture 80 %
+alwaysApply: true
+---
+
+# Tests
+
+## Priorité : intégration
+Un comportement user-visible = **au moins un test d’intégration** (pas seulement un unitaire de helper).
+
+Couvrir obligatoirement :
+- Client HTTP : envelope succès/erreur, timeout, 401 → refresh single-flight → retry, refresh KO → logout
+- Auth : register sans tokens, login, email non vérifié (`403` `email_not_verified`), banni, logout purge SecureStore
+- Mot de passe fort (client) aligné API
+- Écran + hook + api (RTL) avec réseau **mocké au contrat réel**
+
+## Outils
+- Jest + **@testing-library/react-native**
+- **MSW** (ou serveur HTTP de test) : réponses **identiques** à `donniya-api` (`{ data }` / `{ error: { code, message } }`)
+- SecureStore : mock officiel Expo, jamais un vrai Keychain en CI
+- Tests d’intégration : `src/features/<domaine>/__tests__/*.integration.test.ts(x)` et `src/api/__tests__/`
+
+## TDD
+1. Test d’intégration rouge (contrat API ou flux écran).
+2. Implémenter.
+3. Unitaire ciblé seulement pour règles pures (`lib/password`, parsers Zod).
+
+## Interdit
+- Appeler l’API **production**.
+- Snapshots comme seul test d’un flux.
+- Tests qui passent sans asserter `data` / `error.code`.
+- `fetch` réel non contrôlé (sauf suite optionnelle `*.e2e.api.test.ts` pointant vers API locale, **opt-in** CI).
+
+## E2E (plus tard, sans bloquer le MVP)
+Maestro ou Detox **après** les tests d’intégration Jest. Ne pas introduire sans OK.
+
+## CI
+Échec si tests rouges ou couverture `src/` < **80 %**.

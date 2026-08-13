@@ -1,0 +1,27 @@
+---
+description: Config mobile via EXPO_PUBLIC_* — pas de secrets dans le binaire, pas de .env.example
+alwaysApply: true
+---
+
+# Configuration
+
+## Règle
+- Config **uniquement** via `.env` / EAS env, lue par `src/config`.
+- **Pas** de `.env.example` (décision projet, comme l’API).
+- **Ne jamais** committer `.env` ni secrets.
+
+## Variables attendues
+| Variable | Rôle |
+|----------|------|
+| `EXPO_PUBLIC_API_URL` | Base URL de `donniya-api` (dev : machine locale, pas `localhost` sur device physique → IP LAN) |
+| `EXPO_PUBLIC_APP_ENV` | `development` / `preview` / `production` |
+| `EXPO_PUBLIC_DEEP_LINK_SCHEME` | défaut `donniya` |
+
+## Interdit dans le client
+- Clés Mailjet, JWT secrets, `DATABASE_URL`, `REDIS_URL`, bcrypt — **côté API uniquement**.
+- URL d’API différente par feature.
+- Fallback silencieux vers une URL de prod.
+
+## Chargement
+- Un module `src/config/index.ts` : valider au boot (schéma Zod). Si `EXPO_PUBLIC_API_URL` absente → fail fast en dev.
+- Accès : `config.apiUrl` — pas de `process.env` éparpillé dans les features.

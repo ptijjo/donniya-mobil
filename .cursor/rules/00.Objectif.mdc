@@ -1,0 +1,52 @@
+---
+description: ADN produit Donniya, stack mobile Expo 54, langue, vision
+alwaysApply: true
+---
+
+# Objectif produit — app mobile
+
+## Nom de code
+Projet Diaspora (nom commercial à verrouiller).  
+Repo mobile : `donniya-mobil`. Repo API : `C:\dev\donniya\donniya-api` (frère, jamais dupliquer le métier).
+
+## Mission
+Plateforme **ouverte à tous**, centrée sur les peuples afrodescendants : histoire, cultures, langues, réalités et avenir.
+
+## Ce que ce n’est PAS
+- Un espace réservé aux seuls Afrodescendants
+- Un espace de haine, militant imposé, ou réseau généraliste où l’identité afro disparaît
+
+## Ce que c’est
+Un **espace afrodescendant ouvert au monde**. Diversité des cultures, langues, histoires — Afrique ≠ une seule culture.
+
+## Règle d’or (visible dès l’inscription)
+« Tes idées peuvent être contestées. Ta personne doit être respectée. »
+
+- Critique des idées : **autorisée**
+- Attaque personnelle, insulte, harcèlement, haine, menaces, doxxing : **interdite**
+- Règles **identiques pour tout le monde**
+
+## Boucle produit
+curiosité → connaissance → discussion → rencontre → collaboration → projet  
+**Pas** : engagement → polémique → colère → algorithme
+
+## Piliers
+Apprendre · Débattre · Échanger · Transmettre · Construire · Se rassembler  
+Valeurs : Respect — Esprit critique — Transmission — Entraide — Fierté.
+
+## Stack mobile (figée)
+- **Expo SDK 54** + **React Native 0.81** + **React 19.1** + **TypeScript ~5.9**
+- **New Architecture obligatoire** (`newArchEnabled: true`)
+- Navigation : **Expo Router**
+- Styles : **StyleSheet** React Native + tokens `src/theme`
+- API : `donniya-api` uniquement (Bearer access + refresh JSON)
+- Auth : **aucun mode invité**
+
+## Logo
+Candidats dans `assets/logo/`. **Ne jamais choisir ni intégrer** un logo / icône / splash **sans choix explicite** de l’utilisateur.
+
+## Langue
+Toujours répondre à l’utilisateur en **français**. UI et messages d’erreur : français.
+
+## Principe
+Communauté avant réseau social. MVP = apprendre, discuter respectueusement, transmettre, créer des liens — **sans** marketplace, abonnement, messagerie, groupes, mentorat, événements, IA.

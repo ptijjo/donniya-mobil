@@ -1,0 +1,51 @@
+---
+description: Client HTTP Donniya — envelope data/error, routes auth, Zod, IDs CUID
+globs: src/api/**/*.{ts,tsx},src/features/**/api.ts
+alwaysApply: false
+---
+
+# Client API
+
+## Source de vérité
+Backend : `C:\dev\donniya\donniya-api`.  
+Ne pas inventer de champs. Aligner sur les DTOs Go (`internal/<domaine>/dto/`). IDs = CUID `string`.
+
+## Envelope (figée)
+```ts
+type ApiSuccess<T> = { data: T; error?: never };
+type ApiFail = { data?: never; error: { code: string; message: string } };
+```
+- Succès : lire `data`.
+- Erreur : `error.message` (FR) pour l’UI ; `error.code` pour le branchement.
+- `GET /health` : `{ status: "ok" }` (hors envelope) — ne pas le parser comme le reste.
+
+## Auth publique
+`POST /auth/register` `{ email, username, password }` → **201** `{ data: { message } }` sans tokens  
+`POST /auth/login` `{ email, password }` → `{ accessToken, refreshToken, sessionId }`  
+`POST /auth/refresh` `{ refreshToken }`  
+`POST /auth/logout` `{ refreshToken }`  
+`POST /auth/verify-email` `{ token }`  
+`POST /auth/resend-verification` `{ email }`  
+`POST /auth/forgot-password` `{ email }`  
+`POST /auth/reset-password` `{ token, newPassword }`
+
+## Auth protégée
+`GET /auth/sessions` · `DELETE /auth/sessions/:id`  
+Toute autre route métier : Bearer obligatoire.
+
+## Client unique
+- Un seul `fetch` wrappé dans `src/api/client.ts`.
+- Base URL : `config` (`EXPO_PUBLIC_API_URL`), pas d’URL hardcodée dans les features.
+- JSON camelCase identique à l’API (`accessToken`, `sessionId`, `createdAt`…).
+- Parser **Zod** à la frontière ; échec de parse = erreur interne, pas de crash UI.
+
+```ts
+// ❌ BAD — fetch dans un écran, any
+const res = await fetch(url).then(r => r.json());
+
+// ✅ GOOD
+const data = tokensResponseSchema.parse(await api.post('/auth/login', body));
+```
+
+## HTTP
+`400` validation · `401` refresh · `403` + `code` · `404` · `409` conflit · `5xx` message générique UI.

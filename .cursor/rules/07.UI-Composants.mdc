@@ -1,0 +1,41 @@
+---
+description: Design system réutilisable, écrans fins, accessibilité, logo non choisi
+globs: app/**/*.tsx,src/ui/**/*.tsx,src/features/**/*.tsx
+alwaysApply: false
+---
+
+# UI — composants réutilisables
+
+## Design system (`src/ui/`)
+Tout contrôle visuel **réutilisé ≥ 2 fois** vit dans `src/ui/`, pas dans un écran.
+
+Un fichier = un composant. Props typées. Pas de `fetch` dans `src/ui/`.
+
+Exemples attendus : `Screen`, `Button`, `TextField`, `PasswordField`, `Text`, `ErrorBanner`, `Skeleton`, `EmptyState`, `Avatar`.
+
+```tsx
+// ❌ BAD — bouton ad hoc dans Login
+<Pressable onPress={submit}><Text>Connexion</Text></Pressable>
+
+// ✅ GOOD
+<Button label="Connexion" loading={isPending} onPress={submit} />
+```
+
+## Écrans (`app/`)
+- Composition de `src/ui` + `features/*/components`.
+- Zéro logique API. Zéro SecureStore.
+- Variantes domaine : `src/features/<x>/components/` (ex. `SessionRow`).
+
+## Accessibilité
+- `accessibilityLabel` / `accessibilityRole` sur tout contrôle.
+- Champs mot de passe : `secureTextEntry`, bascule visible via `PasswordField`.
+- Contraste et zones de tap ≥ 44 pt.
+
+## Style — StyleSheet natif
+- **`StyleSheet.create`** + tokens `src/theme` (couleurs, spacing, radius).
+- **Interdit** : Tailwind / NativeWind / `className`, hex magiques dans les écrans (passer par `colors.*`).
+- Exception : styles Reanimated (worklets).
+- Animations : **Reanimated 4** (UI thread). Pas d’`Animated` RN legacy.
+
+## Logo / splash
+Fichiers dans `assets/logo/`. **Ne pas** les câbler dans `app.json` tant que l’utilisateur n’a pas choisi.

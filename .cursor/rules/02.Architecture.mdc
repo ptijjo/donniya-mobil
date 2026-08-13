@@ -1,0 +1,55 @@
+---
+description: Architecture Expo SDK 54 — New Arch, arborescence, modules autorisés
+alwaysApply: true
+---
+
+# Architecture mobile
+
+## Stack
+Expo **SDK 54** · RN **0.81** · React **19.1** · TypeScript **~5.9** · Expo Router · **StyleSheet natif** · New Architecture **ON**.
+
+Dépendances natives : `npx expo install <pkg>` uniquement (jamais une version hors SDK).
+
+## Arborescence cible
+```
+app/                          # Expo Router — écrans uniquement (fins)
+src/
+├── api/                      # client HTTP, envelope, refresh, erreurs
+├── auth/                     # session, secure store, guards
+├── config/                   # env typée (EXPO_PUBLIC_*)
+├── features/                 # 1 dossier = 1 domaine
+│   └── <domaine>/
+│       ├── api.ts            # appels + schémas Zod
+│       ├── hooks.ts
+│       ├── types.ts
+│       ├── components/       # spécifiques au domaine
+│       └── __tests__/        # tests d'intégration du domaine
+├── ui/                       # design system réutilisable (Button, Input, Screen…)
+├── theme/                    # couleurs, spacing, radius (source de vérité)
+└── lib/                      # utilitaires sans métier (date, password policy)
+assets/logo/                  # candidats logo — choix utilisateur obligatoire
+```
+
+## Modules MVP autorisés (sans autre sans OK)
+`api`, `auth`, `config`, `ui`, `theme`, `lib`, et features : `auth`, `users`, `posts`, `comments`, `categories`, `moderation`, `notifications`, `onboarding`, `heritage`, `library`, `groups`, `projects`.
+
+## Couches
+```
+app/écran → feature hook → feature api (Zod) → src/api (fetch + refresh)
+```
+- Écran : composition UI, pas de `fetch`.
+- Hook : état, TanStack Query, navigation.
+- `feature/api.ts` : URLs, body, parse Zod.
+- `src/api` : headers Bearer, retry 401, timeout, mapping envelope.
+
+## État
+- Serveur : **TanStack Query** uniquement.
+- Session : module `src/auth` (pas de tokens dans Query cache).
+- Interdit : Redux, tokens dans AsyncStorage, métier dans `app/_layout.tsx`.
+
+## Listes & images
+- Listes longues : **FlashList** (`@shopify/flash-list`), jamais `FlatList`/`ScrollView` map.
+- Images : **`expo-image`**, jamais `Image` RN pour le réseau.
+
+## Point d’entrée
+`app/_layout.tsx` = providers (Query, thème, auth gate) — **zéro** règle métier.
