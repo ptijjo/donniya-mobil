@@ -19,7 +19,16 @@ export function NotificationsScreen() {
   const markAll = useMarkAllNotificationsRead();
 
   return (
-    <Screen showBack title="Notifications" tight>
+    <Screen
+      showBack
+      title="Notifications"
+      tight
+      refreshing={list.isRefetching}
+      onRefresh={() => {
+        void list.refetch();
+      }}
+      refreshTestID="notifications-refresh"
+    >
       <ErrorBanner message={list.error ? errorMessage(list.error) : ''} />
       {(list.data ?? []).some((item) => !item.read) ? (
         <TextLink

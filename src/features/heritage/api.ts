@@ -26,6 +26,7 @@ export const heritageFigureSchema = z.object({
   era: heritageEraSchema,
   role: heritageRoleSchema,
   imageUrl: z.string().optional(),
+  savedByMe: z.boolean(),
 });
 
 export const heritagePageSchema = z.object({
@@ -35,6 +36,8 @@ export const heritagePageSchema = z.object({
   total: z.number(),
   totalPages: z.number(),
 });
+
+const messageSchema = z.object({ message: z.string() });
 
 export type HeritageFigure = z.infer<typeof heritageFigureSchema>;
 export type HeritagePage = z.infer<typeof heritagePageSchema>;
@@ -61,6 +64,7 @@ export const ROLE_LABELS: Record<HeritageRole, string> = {
 export type ListHeritageParams = {
   era?: HeritageEra;
   role?: HeritageRole;
+  q?: string;
   page?: number;
   limit?: number;
 };
@@ -71,11 +75,29 @@ export async function listHeritageFigures(
   const q = new URLSearchParams();
   if (params.era) q.set('era', params.era);
   if (params.role) q.set('role', params.role);
+  if (params.q?.trim()) q.set('q', params.q.trim());
   q.set('page', String(params.page ?? 1));
   q.set('limit', String(params.limit ?? 10));
   return api.get(`/heritage?${q}`, heritagePageSchema);
 }
 
+export async function listSavedHeritageFigures(
+  params: { page?: number; limit?: number } = {},
+): Promise<HeritagePage> {
+  const q = new URLSearchParams();
+  q.set('page', String(params.page ?? 1));
+  q.set('limit', String(params.limit ?? 50));
+  return api.get(`/heritage/saved?${q}`, heritagePageSchema);
+}
+
 export async function getHeritageFigure(id: string): Promise<HeritageFigure> {
   return api.get(`/heritage/${id}`, heritageFigureSchema);
+}
+
+export async function saveHeritageFigure(id: string) {
+  return api.post(`/heritage/${id}/save`, undefined, messageSchema);
+}
+
+export async function unsaveHeritageFigure(id: string) {
+  return api.del(`/heritage/${id}/save`, messageSchema);
 }

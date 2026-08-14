@@ -13,7 +13,17 @@ export async function listPosts(params: ListPostsParams = {}): Promise<Post[]> {
   if (params.category) {
     query.set('category', params.category);
   }
+  if (params.authorId) {
+    query.set('authorId', params.authorId);
+  }
   return api.get(`/posts?${query.toString()}`, z.array(postSchema));
+}
+
+export async function listSavedPosts(params: { page?: number; limit?: number } = {}): Promise<Post[]> {
+  const query = new URLSearchParams();
+  query.set('page', String(params.page ?? 1));
+  query.set('limit', String(params.limit ?? 20));
+  return api.get(`/posts/saved?${query.toString()}`, z.array(postSchema));
 }
 
 export async function getPost(id: string): Promise<Post> {

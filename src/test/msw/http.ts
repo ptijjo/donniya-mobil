@@ -32,11 +32,19 @@ export const profile = {
   role: 'USER' as const,
 };
 
-export const category = {
-  id: 'clcat01histoire0000000000001',
-  slug: 'histoire',
-  name: 'Histoire',
+export const categoryAxis = {
+  id: 'clcat01axehistoire0000000001',
+  slug: 'histoire-patrimoine',
+  name: 'Histoire & Patrimoine',
   sortOrder: 1,
+};
+
+export const category = {
+  id: 'clcat01royaumes00000000000001',
+  slug: 'royaumes-empires',
+  name: 'Royaumes & Empires',
+  sortOrder: 1,
+  parentId: categoryAxis.id,
 };
 
 export const post = {
@@ -62,6 +70,7 @@ export const heritageFigure = {
   body: 'Empereur du Mali au XIVe siècle, célèbre pour son pèlerinage à La Mecque.',
   era: 'MEDIEVAL' as const,
   role: 'HERO' as const,
+  savedByMe: false,
   imageUrl:
     'https://pub-e024a6c1341f42c284dadb38c1f65276.r2.dev/images/posts/814abeb1-348a-40b1-b7d7-5a0ae6f3ed81/b23c879d-eb02-42bf-a7ef-40c2a4329843.webp',
 };
@@ -73,4 +82,5 @@ export const libraryBook = {
   summary: 'Double conscience et cartographie de l’expérience noire américaine.',
   coverUrl: 'https://covers.openlibrary.org/b/id/6564090-L.jpg',
   theme: 'HISTORY' as const,
+  savedByMe: false,
 };

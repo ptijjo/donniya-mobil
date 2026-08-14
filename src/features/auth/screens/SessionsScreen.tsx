@@ -32,6 +32,11 @@ export function SessionsScreen() {
       showBack
       title="Appareils connectés"
       subtitle="Maximum 3 sessions. Révoque un appareil pour en libérer un."
+      refreshing={sessions.isRefetching || currentId.isRefetching}
+      onRefresh={() => {
+        void Promise.all([sessions.refetch(), currentId.refetch()]);
+      }}
+      refreshTestID="sessions-refresh"
     >
       <ErrorBanner message={sessions.error ? errorMessage(sessions.error) : ''} />
       {sessions.isLoading ? <ActivityIndicator color={colors.brand} /> : null}

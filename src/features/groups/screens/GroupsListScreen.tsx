@@ -40,6 +40,11 @@ export function GroupsListScreen() {
           estimatedItemSize={120}
           style={styles.list}
           keyExtractor={(item) => item.id}
+          refreshing={groups.isRefetching}
+          onRefresh={() => {
+            void groups.refetch();
+          }}
+          testID="groups-list"
           renderItem={({ item }) => (
             <GroupCard
               group={item}

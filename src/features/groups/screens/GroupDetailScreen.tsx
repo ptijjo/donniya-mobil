@@ -38,7 +38,16 @@ export function GroupDetailScreen() {
   const item = group.data;
 
   return (
-    <Screen showBack title={item.name} subtitle={`${item.memberCount} membre${item.memberCount === 1 ? '' : 's'}`}>
+    <Screen
+      showBack
+      title={item.name}
+      subtitle={`${item.memberCount} membre${item.memberCount === 1 ? '' : 's'}`}
+      refreshing={group.isRefetching || projects.isRefetching}
+      onRefresh={() => {
+        void Promise.all([group.refetch(), projects.refetch()]);
+      }}
+      refreshTestID="group-detail-refresh"
+    >
       <ErrorBanner
         message={
           (group.error ? errorMessage(group.error) : '') ||

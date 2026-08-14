@@ -1,15 +1,14 @@
 import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { FeedScreen } from '@/features/posts/screens/FeedScreen';
-import { API, category, http, jsonError, jsonOk, post, profile } from '@/test/msw/http';
+import { API, categoryAxis, http, jsonError, jsonOk, post, profile } from '@/test/msw/http';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 
 function stubFeed(posts: unknown[] | 'error' = [post]) {
   server.use(
     http.get(`${API}/users/me`, () => jsonOk(profile)),
-    http.get(`${API}/categories`, () => jsonOk([category])),
-    http.get(`${API}/notifications`, () => jsonOk([])),
+    http.get(`${API}/categories`, () => jsonOk([categoryAxis])),
     http.get(`${API}/posts`, ({ request }) => {
       const url = new URL(request.url);
       expect(url.searchParams.get('page')).toBe('1');
@@ -26,16 +25,16 @@ describe('FeedScreen', () => {
     stubFeed();
     const screen = renderWithProviders(<FeedScreen />);
     await screen.findByText(post.body);
-    expect(screen.getByText('alice')).toBeTruthy();
-    expect(screen.getByText('Apprendre')).toBeTruthy();
-    expect(screen.getByText('2')).toBeTruthy();
-    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('Discussions')).toBeTruthy();
+    expect(screen.getByLabelText('Discussion de alice')).toBeTruthy();
     expect(screen.getByTestId(`feed-report-${post.id}`)).toBeTruthy();
-    expect(screen.getByText('Discussions de la communauté')).toBeTruthy();
-    expect(screen.getByText('Thèmes')).toBeTruthy();
-    expect(screen.getByText('Fil')).toBeTruthy();
-    expect(screen.getByTestId('feed-avatar')).toBeTruthy();
-    expect(screen.getByTestId('button-Publier')).toBeTruthy();
+    expect(screen.getByTestId(`feed-debate-${post.id}`)).toBeTruthy();
+    expect(screen.getByText('Histoire & Patrimoine')).toBeTruthy();
+    expect(screen.getByTestId('feed-search-toggle')).toBeTruthy();
+    expect(screen.queryByTestId('feed-search')).toBeNull();
+
+    fireEvent.press(screen.getByTestId('feed-search-toggle'));
+    expect(screen.getByTestId('feed-search')).toBeTruthy();
   });
 
   it('permet de liker et signaler depuis la carte', async () => {
@@ -69,5 +68,23 @@ describe('FeedScreen', () => {
     stubFeed('error');
     const screen = renderWithProviders(<FeedScreen />);
     await screen.findByText('Complétez l\'onboarding pour continuer');
+  });
+
+  it('rafraîchit le fil au pull-to-refresh', async () => {
+    let postsHits = 0;
+    server.use(
+      http.get(`${API}/users/me`, () => jsonOk(profile)),
+      http.get(`${API}/categories`, () => jsonOk([categoryAxis])),
+      http.get(`${API}/posts`, () => {
+        postsHits += 1;
+        return jsonOk(postsHits === 1 ? [post] : [{ ...post, body: 'Fil rafraîchi' }]);
+      }),
+    );
+
+    const screen = renderWithProviders(<FeedScreen />);
+    await screen.findByText(post.body);
+    fireEvent(screen.getByTestId('feed-list'), 'refresh');
+    await screen.findByText('Fil rafraîchi');
+    expect(postsHits).toBeGreaterThanOrEqual(2);
   });
 });

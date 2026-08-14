@@ -5,10 +5,22 @@ import type { CreatePostInput, ListPostsParams } from '@/features/posts/types';
 
 export const postsQueryKey = ['posts'] as const;
 
-export function usePosts(params: ListPostsParams = {}) {
+export function usePosts(
+  params: ListPostsParams = {},
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: [...postsQueryKey, params],
     queryFn: () => postsApi.listPosts(params),
+    enabled: options?.enabled ?? true,
+  });
+}
+
+export function useSavedPosts(params: { page?: number; limit?: number } = {}, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: [...postsQueryKey, 'saved', params],
+    queryFn: () => postsApi.listSavedPosts(params),
+    enabled: options?.enabled ?? true,
   });
 }
 

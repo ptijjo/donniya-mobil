@@ -10,19 +10,27 @@ alwaysApply: true
 - Gestion des sessions (liste + révocation, max 3)
 - Onboarding intentions + acceptation charte / règle d’or
 - Profil (pseudo, bio, avatar, pays, intérêts)
-- Posts + feed **chronologique** + catégories
+- Posts + feed **chronologique** + catégories (**taxonomie 4 axes + feuilles** — voir **11.Taxonomie-Themes**)
 - Commentaires / likes / saves / signalements
 - Notifications de base (like, commentaire, réponse, modération)
 - Modération UI selon rôle (`USER` | `MODERATOR` | `ADMIN`) — pas d’outils hors API
 - **Héros / patrimoine** : liste + détail (lecture), filtres époque / rôle — données seedées (portage Forus)
 - **Bibliothèque** : liste + détail livres (lecture), filtre thème — données seedées (portage Forus)
-- Hub Découvrir reliant héros + bibliothèque
+- Hub Découvrir / Explorer reliant héros + bibliothèque (+ axes thèmes)
 - **Groupes** : liste + détail + rejoindre / quitter + création (lean)
 - **Projets** : liste (+ filtre groupe) + détail + rejoindre / quitter + création (lean)
-- Hub **Agir** (onglet) reliant groupes + projets
+- Hub **Agir** / Débats (onglet) reliant groupes + projets
 
 ## Exclus (sans approbation explicite)
-Marketplace, paiement, abonnement, messagerie, événements, mentorat, débats structurés avancés, observatoire, IA, blockchain, **mode invité**, feed algorithmique type TikTok, choix de logo par l’agent, **timeline interactive** (phase 2), CRUD admin mobile heritage/library, follows, mentions, chat de groupe, rôles riches hors OWNER/MEMBER.
+Marketplace, paiement, abonnement, messagerie, événements, mentorat, débats structurés avancés (Pour/Contre), observatoire, IA, blockchain, **mode invité**, feed algorithmique type TikTok, choix de logo par l’agent, **timeline interactive**, CRUD admin mobile heritage/library, follows, mentions, **hashtags / tags libres (phase 2a)**, chat de groupe, rôles riches hors OWNER/MEMBER, podcasts / vidéos / articles comme formats catalogue (phase 2b).
+
+## Phases après V1 (mémoire produit — détail dans 11)
+Ne pas implémenter sans OK. Ordre indicatif :
+- **2a** Tags `#` sur posts
+- **2b** Feuilles / formats enrichis (archives, podcasts, scission musique/rites)
+- **2c** Featured / « À la une » Accueil
+- **2d** Recherche unifiée (posts + library + heritage)
+- Puis : follows thèmes, événements, invité lecture — toujours hors périmètre tant que non approuvé
 
 ## Ordre de build
 1. Scaffold Expo 54 + règles + config + client API + tests d’intégration client
@@ -33,6 +41,7 @@ Marketplace, paiement, abonnement, messagerie, événements, mentorat, débats s
 6. Héros (API + seed Forus) + Bibliothèque (API + seed Forus) + hub Découvrir
 7. Groupes + projets (API + seed) + hub Agir
 8. Logo / icône / splash **après choix utilisateur**
+9. **Taxonomie hiérarchique** (API `parentId` + seed 4+12 + UI Accueil/Explorer/Compose) — voir **11**
 
 ## Sync API
 Si `donniya-api` n’expose pas encore un domaine : **ne pas** mocker un contrat inventé en production. Écran désactivé ou feature flag. Les mocks MSW servent **uniquement** aux tests.

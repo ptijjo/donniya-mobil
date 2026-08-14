@@ -7,7 +7,7 @@ alwaysApply: true
 
 ## Avant toute action
 1. Lire **00.Objectif**, **01.Obligations**, et les autres règles `.cursor/rules/` pertinentes.
-2. Lire **08.MVP-Perimetre** : rien hors périmètre sans approbation.
+2. Lire **08.MVP-Perimetre** : rien hors périmètre sans approbation. Thèmes / catégories : aussi **11.Taxonomie-Themes**.
 3. Identifier le **module** (`src/features/<domaine>/`). **Aucun nouveau feature-module** sans **OK explicite**.
 4. Flux multi-étapes (register, login+refresh, reset) : commenter les **étapes numérotées** dans le hook / service.
 
@@ -27,7 +27,8 @@ alwaysApply: true
 ## Approbations requises
 - Nouveau module `src/features/*` hors liste **02** / **08**
 - Nouvelle dépendance majeure (état global, nav, liste, auth biométrique…)
-- Feature hors **08.MVP-Perimetre**
+- Feature hors **08.MVP-Perimetre** (y compris phases 2a–2d de **11.Taxonomie-Themes**)
+- Nouvel axe (niveau 1) ou feuille catégorie hors liste figée dans **11**
 - Choix du logo / icône / splash
 - Désactiver la New Architecture
 

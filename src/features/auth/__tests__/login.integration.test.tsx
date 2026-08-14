@@ -7,7 +7,7 @@ import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 
 function fillLogin(screen: ReturnType<typeof renderWithProviders>) {
-  fireEvent.changeText(screen.getByTestId('input-Email'), 'a@b.com');
+  fireEvent.changeText(screen.getByTestId('input-Email/Pseudo'), 'a@b.com');
   fireEvent.changeText(screen.getByTestId('input-Mot de passe'), 'Abcdefg1!');
   fireEvent.press(screen.getByTestId('button-Connexion'));
 }
@@ -52,23 +52,22 @@ describe('LoginScreen', () => {
 
   it('propose un œil pour afficher le mot de passe et des exemples dans les champs', () => {
     const screen = renderWithProviders(<LoginScreen />);
-    expect(
-      screen.getByLabelText('Donniya. Apprendre, débattre, transmettre.'),
-    ).toBeTruthy();
-    expect(screen.getByText('Derrière la porte, une communauté.')).toBeTruthy();
-    expect(screen.getByPlaceholderText('amina@email.com')).toBeTruthy();
+    expect(screen.getByLabelText('Donniya')).toBeTruthy();
+    expect(screen.getByTestId('button-Connexion')).toBeTruthy();
+    expect(screen.getByPlaceholderText('amina ou amina@email.com')).toBeTruthy();
     expect(screen.getByPlaceholderText('Soleil2024!')).toBeTruthy();
     expect(screen.getByLabelText('Afficher le mot de passe')).toBeTruthy();
     expect(screen.queryByText('Afficher')).toBeNull();
-    expect(screen.getByTestId('button-Créer un compte')).toBeTruthy();
+    expect(screen.getByTestId('link-Créer un compte')).toBeTruthy();
+    expect(screen.queryByText('Entre avec ton email et ton mot de passe.')).toBeNull();
 
     fireEvent.press(screen.getByLabelText('Afficher le mot de passe'));
     expect(screen.getByLabelText('Masquer le mot de passe')).toBeTruthy();
   });
 
-  it('ouvre l’inscription depuis le bouton Créer un compte', () => {
+  it('ouvre l’inscription depuis le lien Créer un compte', () => {
     const screen = renderWithProviders(<LoginScreen />);
-    fireEvent.press(screen.getByTestId('button-Créer un compte'));
+    fireEvent.press(screen.getByTestId('link-Créer un compte'));
     const { __router } = require('expo-router') as { __router: { push: jest.Mock } };
     expect(__router.push).toHaveBeenCalledWith('/(auth)/register');
   });

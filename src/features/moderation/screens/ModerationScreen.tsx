@@ -13,7 +13,16 @@ export function ModerationScreen() {
   const resolve = useResolveReport();
 
   return (
-    <Screen showBack title="Modération" subtitle="Signalements ouverts.">
+    <Screen
+      showBack
+      title="Modération"
+      subtitle="Signalements ouverts."
+      refreshing={reports.isRefetching}
+      onRefresh={() => {
+        void reports.refetch();
+      }}
+      refreshTestID="moderation-refresh"
+    >
       <ErrorBanner message={reports.error ? errorMessage(reports.error) : ''} />
       {reports.isLoading ? <ActivityIndicator color={colors.brand} /> : null}
       {(reports.data ?? []).map((report) => (

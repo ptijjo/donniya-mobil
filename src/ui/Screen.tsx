@@ -5,7 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 import { colors, spacing, tapMin } from '@/theme';
-import { AppText } from '@/ui/AppText';
+import { AppRefreshControl } from '@/ui/AppRefreshControl';
+import { AppText, type TextVariant } from '@/ui/AppText';
+import { BrandMark } from '@/ui/BrandMark';
 
 type ScreenProps = {
   children: ReactNode;
@@ -17,6 +19,13 @@ type ScreenProps = {
   /** Affiche un bouton Retour (utile sur iOS sans bouton système). */
   showBack?: boolean;
   onBack?: () => void;
+  /** Emblème Donniya au-dessus du titre. */
+  showBrand?: boolean;
+  titleVariant?: Extract<TextVariant, 'title' | 'display' | 'wordmark'>;
+  /** Pull-to-refresh (uniquement si `scroll`). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  refreshTestID?: string;
 };
 
 export function Screen({
@@ -28,6 +37,11 @@ export function Screen({
   tight = false,
   showBack = false,
   onBack,
+  showBrand = false,
+  titleVariant = 'title',
+  onRefresh,
+  refreshing = false,
+  refreshTestID = 'screen-refresh',
 }: ScreenProps) {
   const router = useRouter();
 
@@ -48,8 +62,17 @@ export function Screen({
         </Pressable>
       ) : null}
       {header}
+      {showBrand ? (
+        <View style={styles.brand}>
+          <BrandMark variant="emblemNight" size={52} />
+        </View>
+      ) : null}
       {title ? (
-        <AppText accessibilityRole="header" variant="title">
+        <AppText
+          accessibilityRole="header"
+          variant={titleVariant}
+          style={titleVariant === 'wordmark' ? styles.wordmark : undefined}
+        >
           {title}
         </AppText>
       ) : null}
@@ -69,6 +92,15 @@ export function Screen({
             style={styles.flex}
             contentContainerStyle={tight ? styles.contentTight : styles.content}
             keyboardShouldPersistTaps="handled"
+            refreshControl={
+              onRefresh ? (
+                <AppRefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  testID={refreshTestID}
+                />
+              ) : undefined
+            }
           >
             {body}
           </ScrollView>
@@ -98,6 +130,13 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
     flexGrow: 1,
+  },
+  brand: {
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  wordmark: {
+    textAlign: 'center',
   },
   back: {
     minHeight: tapMin,

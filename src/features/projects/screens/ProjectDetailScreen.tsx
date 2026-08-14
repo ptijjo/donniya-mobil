@@ -39,6 +39,11 @@ export function ProjectDetailScreen() {
       showBack
       title={item.name}
       subtitle={`${STATUS_LABELS[item.status]} · ${item.memberCount} membre${item.memberCount === 1 ? '' : 's'}`}
+      refreshing={project.isRefetching}
+      onRefresh={() => {
+        void project.refetch();
+      }}
+      refreshTestID="project-detail-refresh"
     >
       <ErrorBanner
         message={

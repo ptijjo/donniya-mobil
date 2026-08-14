@@ -2,20 +2,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, type TextInputProps } from 'react-native';
 
-import { colors, tapMin } from '@/theme';
+import { colors, night, tapMin } from '@/theme';
 import { TextField } from '@/ui/TextField';
 
 type PasswordFieldProps = Omit<TextInputProps, 'secureTextEntry'> & {
   label: string;
   error?: string;
+  tone?: 'day' | 'night';
 };
 
-export function PasswordField({ label, error, ...props }: PasswordFieldProps) {
+export function PasswordField({ label, error, tone = 'day', ...props }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const nightTone = tone === 'night';
 
   return (
     <TextField
       {...props}
+      tone={tone}
       label={label}
       error={error}
       secureTextEntry={!visible}
@@ -33,7 +36,7 @@ export function PasswordField({ label, error, ...props }: PasswordFieldProps) {
           <Ionicons
             name={visible ? 'eye-off-outline' : 'eye-outline'}
             size={22}
-            color={colors.brand}
+            color={nightTone ? night.gold : colors.brand}
           />
         </Pressable>
       }

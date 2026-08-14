@@ -14,13 +14,13 @@ describe('client API — contrat donniya-api', () => {
   it('login lit data.accessToken / refreshToken / sessionId', async () => {
     server.use(
       http.post(`${API}/auth/login`, async ({ request }) => {
-        const body = (await request.json()) as { email: string; password: string };
-        expect(body).toEqual({ email: 'a@b.com', password: 'Abcdefg1!' });
+        const body = (await request.json()) as { login: string; password: string };
+        expect(body).toEqual({ login: 'a@b.com', password: 'Abcdefg1!' });
         return jsonOk(tokens);
       }),
     );
 
-    await expect(login({ email: 'a@b.com', password: 'Abcdefg1!' })).resolves.toEqual(tokens);
+    await expect(login({ login: 'a@b.com', password: 'Abcdefg1!' })).resolves.toEqual(tokens);
   });
 
   it('register 201 ne contient pas de tokens', async () => {
@@ -49,7 +49,7 @@ describe('client API — contrat donniya-api', () => {
       ),
     );
 
-    await expect(login({ email: 'a@b.com', password: 'Abcdefg1!' })).rejects.toMatchObject({
+    await expect(login({ login: 'a@b.com', password: 'Abcdefg1!' })).rejects.toMatchObject({
       status: 403,
       code: 'email_not_verified',
     });
@@ -59,7 +59,7 @@ describe('client API — contrat donniya-api', () => {
     server.use(
       http.post(`${API}/auth/login`, () => jsonError(403, 'banned', 'Ce compte est banni.')),
     );
-    await expect(login({ email: 'a@b.com', password: 'x' })).rejects.toMatchObject({
+    await expect(login({ login: 'a@b.com', password: 'x' })).rejects.toMatchObject({
       code: 'banned',
     });
 
@@ -68,7 +68,7 @@ describe('client API — contrat donniya-api', () => {
         jsonError(403, 'registration_expired', 'Inscription expirée. Veuillez vous réinscrire.'),
       ),
     );
-    await expect(login({ email: 'a@b.com', password: 'x' })).rejects.toMatchObject({
+    await expect(login({ login: 'a@b.com', password: 'x' })).rejects.toMatchObject({
       code: 'registration_expired',
     });
   });

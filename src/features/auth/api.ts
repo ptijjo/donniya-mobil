@@ -7,7 +7,8 @@ import { messageSchema, tokensSchema, type MessageResponse, type Tokens } from '
 export type { MessageResponse, Tokens };
 
 export type LoginBody = {
-  email: string;
+  /** Email ou pseudo (contrat API `login` / alias `email`). */
+  login: string;
   password: string;
 };
 

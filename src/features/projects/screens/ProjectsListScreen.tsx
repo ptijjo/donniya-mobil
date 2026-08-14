@@ -40,6 +40,11 @@ export function ProjectsListScreen() {
           estimatedItemSize={130}
           style={styles.list}
           keyExtractor={(item) => item.id}
+          refreshing={projects.isRefetching}
+          onRefresh={() => {
+            void projects.refetch();
+          }}
+          testID="projects-list"
           renderItem={({ item }) => (
             <ProjectCard
               project={item}

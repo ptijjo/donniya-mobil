@@ -1,31 +1,51 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius, tapMin } from '@/theme';
+import { colors, fonts, night, radius, tapMin } from '@/theme';
 import { AppText } from '@/ui/AppText';
 
 type TextFieldProps = TextInputProps & {
   label: string;
   error?: string;
   endAdornment?: ReactNode;
+  tone?: 'day' | 'night';
 };
 
-export function TextField({ label, error, endAdornment, style, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  endAdornment,
+  tone = 'day',
+  style,
+  ...props
+}: TextFieldProps) {
+  const nightTone = tone === 'night';
+
   return (
     <View style={styles.wrap}>
-      <AppText variant="label">{label}</AppText>
+      <AppText style={nightTone ? styles.labelNight : undefined} variant="label">
+        {label}
+      </AppText>
       <View style={styles.inputWrap}>
         <TextInput
           accessibilityLabel={label}
           testID={`input-${label}`}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, endAdornment ? styles.inputWithAdornment : null, style]}
+          placeholderTextColor={nightTone ? night.muted : colors.muted}
+          style={[
+            styles.input,
+            nightTone ? styles.inputNight : null,
+            endAdornment ? styles.inputWithAdornment : null,
+            style,
+          ]}
           {...props}
         />
         {endAdornment ? <View style={styles.adornment}>{endAdornment}</View> : null}
       </View>
       {error ? (
-        <AppText variant="danger" style={styles.error}>
+        <AppText
+          style={[styles.error, nightTone ? styles.errorNight : null]}
+          variant="danger"
+        >
           {error}
         </AppText>
       ) : null}
@@ -49,7 +69,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 16,
     fontSize: 16,
+    fontFamily: fonts.sans,
     color: colors.ink,
+  },
+  inputNight: {
+    borderColor: night.line,
+    backgroundColor: night.card,
+    color: night.ink,
   },
   inputWithAdornment: {
     paddingRight: tapMin + 8,
@@ -60,6 +86,12 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     justifyContent: 'center',
+  },
+  labelNight: {
+    color: night.ink,
+  },
+  errorNight: {
+    color: night.danger,
   },
   error: {
     marginTop: 4,

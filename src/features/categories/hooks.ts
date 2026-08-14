@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { listCategories } from '@/features/categories/api';
+import { listCategories, type ListCategoriesParams } from '@/features/categories/api';
 
-export function useCategories() {
+export function useCategories(params: ListCategoriesParams = {}) {
   return useQuery({
-    queryKey: ['categories'],
-    queryFn: listCategories,
+    queryKey: ['categories', params],
+    queryFn: () => listCategories(params),
   });
 }

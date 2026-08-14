@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { colors, radius, spacing, tapMin } from '@/theme';
 import { AppText } from '@/ui/AppText';
+import { DiamondRule } from '@/ui/DiamondRule';
 import { Screen } from '@/ui/Screen';
 
 export function ActHubScreen() {
@@ -11,9 +12,12 @@ export function ActHubScreen() {
 
   return (
     <Screen
-      title="Agir"
+      showBrand
+      title="Débats"
+      titleVariant="wordmark"
       subtitle="Se rassembler, collaborer, construire — après avoir appris et discuté."
     >
+      <DiamondRule />
       <View style={styles.stack}>
         <Pressable
           accessibilityRole="button"
@@ -22,9 +26,9 @@ export function ActHubScreen() {
           style={styles.card}
           testID="hub-groups"
         >
-          <Ionicons name="people-outline" size={28} color={colors.brand} />
+          <Ionicons name="people-outline" size={28} color={colors.act} />
           <View style={styles.copy}>
-            <AppText variant="subtitle" style={styles.cardTitle}>
+            <AppText variant="label" style={styles.cardTitle}>
               Groupes
             </AppText>
             <AppText variant="muted">
@@ -40,9 +44,9 @@ export function ActHubScreen() {
           style={styles.card}
           testID="hub-projects"
         >
-          <Ionicons name="construct-outline" size={28} color={colors.brand} />
+          <Ionicons name="construct-outline" size={28} color={colors.act} />
           <View style={styles.copy}>
-            <AppText variant="subtitle" style={styles.cardTitle}>
+            <AppText variant="label" style={styles.cardTitle}>
               Projets
             </AppText>
             <AppText variant="muted">
@@ -58,7 +62,6 @@ export function ActHubScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: spacing.md,
-    marginTop: spacing.md,
   },
   card: {
     minHeight: tapMin,
@@ -66,7 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.card,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     borderWidth: 1,
     borderRadius: radius.xl,
     padding: spacing.lg,
@@ -77,7 +80,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     marginBottom: 0,
-    fontWeight: '700',
-    color: colors.ink,
+    fontSize: 18,
   },
 });

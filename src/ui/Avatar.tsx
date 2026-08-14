@@ -29,7 +29,7 @@ export function Avatar({
   const content = showImage ? (
     <Image
       source={{ uri: uri! }}
-      style={{ width: size, height: size, borderRadius: radius }}
+      style={{ width: size, height: size, borderRadius: radius, borderWidth: 1.5, borderColor: colors.gold }}
       contentFit="cover"
       recyclingKey={uri!}
       onError={() => setFailed(true)}
@@ -39,7 +39,7 @@ export function Avatar({
     <View
       style={[
         styles.fallback,
-        { width: size, height: size, borderRadius: radius },
+        { width: size, height: size, borderRadius: radius, borderColor: colors.gold },
       ]}
     >
       <Ionicons name="person" size={Math.round(size * 0.5)} color={colors.muted} />
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.line,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
   },
 });

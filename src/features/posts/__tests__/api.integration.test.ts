@@ -1,4 +1,13 @@
-import { getPost, likePost, unlikePost, savePost, unsavePost, deletePost } from '@/features/posts/api';
+import {
+  deletePost,
+  getPost,
+  likePost,
+  listPosts,
+  listSavedPosts,
+  savePost,
+  unlikePost,
+  unsavePost,
+} from '@/features/posts/api';
 import { getUser, updateMe } from '@/features/users/api';
 import { likeComment, unlikeComment } from '@/features/comments/api';
 import { createSanction } from '@/features/moderation/api';
@@ -22,6 +31,27 @@ describe('contrats API restants', () => {
     await expect(savePost(post.id)).resolves.toMatchObject({ message: 'Publication sauvegardée' });
     await expect(unsavePost(post.id)).resolves.toMatchObject({ message: 'Sauvegarde retirée' });
     await expect(deletePost(post.id)).resolves.toMatchObject({ message: 'Publication supprimée' });
+  });
+
+  it('liste posts par authorId et posts sauvegardés', async () => {
+    server.use(
+      http.get(`${API}/posts`, ({ request }) => {
+        const url = new URL(request.url);
+        expect(url.searchParams.get('authorId')).toBe(profile.id);
+        return jsonOk([post]);
+      }),
+      http.get(`${API}/posts/saved`, ({ request }) => {
+        const url = new URL(request.url);
+        expect(url.searchParams.get('page')).toBe('1');
+        return jsonOk([{ ...post, savedByMe: true }]);
+      }),
+    );
+    await expect(listPosts({ authorId: profile.id })).resolves.toEqual([
+      expect.objectContaining({ id: post.id, userId: profile.id }),
+    ]);
+    await expect(listSavedPosts()).resolves.toEqual([
+      expect.objectContaining({ id: post.id, savedByMe: true }),
+    ]);
   });
 
   it('comments like/unlike, users get/patch, sanctions, notif lue', async () => {

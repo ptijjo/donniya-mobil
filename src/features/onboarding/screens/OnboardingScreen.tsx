@@ -1,19 +1,22 @@
-import { Pressable, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { INTENTIONS } from '@/features/onboarding/api';
 import { useCompleteOnboarding } from '@/features/onboarding/hooks';
 import { errorMessage } from '@/lib/error-message';
-import { colors, radius, spacing } from '@/theme';
+import { fonts, night, radius, spacing } from '@/theme';
 import { AppText } from '@/ui/AppText';
+import { AuthShell } from '@/ui/AuthShell';
+import { BrandMark } from '@/ui/BrandMark';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { ErrorBanner } from '@/ui/ErrorBanner';
-import { Screen } from '@/ui/Screen';
 
 export function OnboardingScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const complete = useCompleteOnboarding();
   const [accepted, setAccepted] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -48,24 +51,44 @@ export function OnboardingScreen() {
   }
 
   return (
-    <Screen
+    <AuthShell
       title="Avant d’entrer"
+      titleStyle={styles.title}
       subtitle="La communauté avant le réseau. Une seule règle, identique pour tout le monde."
+      edges={['top', 'left', 'right']}
+      footerStyle={[styles.footerSlot, { paddingBottom: Math.max(insets.bottom, 12) + 16 }]}
+      footer={
+        <Button
+          label="Continuer"
+          tone="night"
+          loading={complete.isPending}
+          onPress={submit}
+          style={styles.cta}
+        />
+      }
     >
+      <View style={styles.mark}>
+        <BrandMark variant="emblemNight" size={120} />
+      </View>
+
       <View style={styles.charter}>
-        <AppText variant="label">Règle d'or</AppText>
-        <AppText>
+        <AppText style={styles.charterTitle}>Règle d'or</AppText>
+        <AppText style={styles.charterBody}>
           Tes idées peuvent être contestées. Ta personne doit être respectée.
         </AppText>
       </View>
 
-      <ErrorBanner message={localError || (complete.error ? errorMessage(complete.error) : '')} />
+      <ErrorBanner
+        tone="night"
+        message={localError || (complete.error ? errorMessage(complete.error) : '')}
+      />
 
-      <AppText variant="label">Tu viens pour…</AppText>
+      <AppText style={styles.label}>Tu viens pour…</AppText>
       <View style={styles.chips}>
         {INTENTIONS.map((intention) => (
           <Chip
             key={intention}
+            tone="night"
             label={intention}
             selected={selected.includes(intention)}
             onPress={() => toggle(intention)}
@@ -84,21 +107,49 @@ export function OnboardingScreen() {
         <View style={[styles.box, accepted && styles.boxOn]} />
         <AppText style={styles.checkLabel}>J’accepte la charte et la règle d’or</AppText>
       </Pressable>
-
-      <Button label="Continuer" loading={complete.isPending} onPress={submit} />
-    </Screen>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
+  title: {
+    textAlign: 'center',
+    fontSize: 30,
+    lineHeight: 38,
+    fontFamily: fonts.serif,
+    color: night.gold,
+    alignSelf: 'center',
+    width: '100%',
+  },
+  mark: {
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
   charter: {
     marginBottom: spacing.xl,
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
+    borderColor: night.line,
+    backgroundColor: night.card,
     padding: spacing.lg,
     gap: spacing.sm,
+  },
+  charterTitle: {
+    color: night.gold,
+    fontFamily: fonts.sansSemi,
+    fontSize: 14,
+  },
+  charterBody: {
+    color: night.ink,
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  label: {
+    color: night.ink,
+    fontFamily: fonts.sansMedium,
+    fontSize: 14,
+    marginBottom: spacing.sm,
   },
   chips: {
     flexDirection: 'row',
@@ -111,19 +162,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     minHeight: 44,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.md,
   },
   box: {
     width: 22,
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: colors.brand,
+    borderColor: night.gold,
   },
   boxOn: {
-    backgroundColor: colors.brand,
+    backgroundColor: night.gold,
   },
   checkLabel: {
     flex: 1,
+    color: night.ink,
+    fontFamily: fonts.sans,
+    fontSize: 16,
+  },
+  footerSlot: {
+    paddingHorizontal: 24,
+    paddingTop: spacing.md,
+  },
+  cta: {
+    minHeight: 56,
+    height: 56,
+    borderRadius: 16,
   },
 });

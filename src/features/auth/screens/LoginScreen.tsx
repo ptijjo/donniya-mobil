@@ -1,22 +1,24 @@
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLogin } from '@/features/auth/hooks';
 import { errorCode, errorMessage } from '@/lib/error-message';
-import { spacing } from '@/theme';
-import { AppText } from '@/ui/AppText';
+import { fonts, night, spacing } from '@/theme';
+import { AuthShell } from '@/ui/AuthShell';
+import { BrandMark } from '@/ui/BrandMark';
 import { Button } from '@/ui/Button';
 import { ErrorBanner } from '@/ui/ErrorBanner';
 import { PasswordField } from '@/ui/PasswordField';
-import { Screen } from '@/ui/Screen';
 import { TextField } from '@/ui/TextField';
 import { TextLink } from '@/ui/TextLink';
 
 export function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const login = useLogin();
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
 
   const code = errorCode(login.error);
@@ -27,87 +29,113 @@ export function LoginScreen() {
         ? errorMessage(login.error)
         : '';
 
+  const trimmed = identifier.trim();
+
   function submit() {
     login.mutate({
-      email: email.trim().toLowerCase(),
+      login: trimmed.includes('@') ? trimmed.toLowerCase() : trimmed,
       password,
     });
   }
 
   return (
-    <Screen
-      header={
-        <>
-          <Image
-            source={require('../../../../assets/logo/acceuil.png')}
-            accessibilityLabel="Donniya. Apprendre, débattre, transmettre."
-            resizeMode="contain"
-            style={styles.logo}
+    <AuthShell
+      title="Connexion"
+      titleStyle={styles.title}
+      edges={['top', 'left', 'right']}
+      footerStyle={[styles.footerSlot, { paddingBottom: Math.max(insets.bottom, 12) + 16 }]}
+      footer={
+        <View style={styles.footer}>
+          <Button
+            label="Connexion"
+            tone="night"
+            loading={login.isPending}
+            onPress={submit}
+            style={styles.cta}
           />
-          <AppText accessibilityRole="header" variant="slogan">
-            Derrière la porte, une communauté.
-          </AppText>
-        </>
+          {code === 'email_not_verified' ? (
+            <TextLink
+              label="Renvoyer l'email de confirmation"
+              onPress={() =>
+                router.push({
+                  pathname: '/(auth)/check-email',
+                  params: { email: trimmed.toLowerCase() },
+                })
+              }
+            />
+          ) : null}
+          <TextLink
+            label="Mot de passe oublié"
+            onPress={() => router.push('/(auth)/forgot-password')}
+          />
+          <TextLink
+            label="Créer un compte"
+            onPress={() => router.push('/(auth)/register')}
+          />
+        </View>
       }
     >
-      <ErrorBanner message={banner} />
-
-      <TextField
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        placeholder="amina@email.com"
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="emailAddress"
-      />
-      <PasswordField
-        label="Mot de passe"
-        value={password}
-        onChangeText={setPassword}
-        placeholder="Soleil2024!"
-        autoComplete="password"
-      />
-
-      <View style={styles.actions}>
-        <Button label="Connexion" loading={login.isPending} onPress={submit} />
-        <Button
-          label="Créer un compte"
-          variant="ghost"
-          onPress={() => router.push('/(auth)/register')}
-        />
+      <View style={styles.mark}>
+        <BrandMark variant="emblemNight" size={210} />
       </View>
 
-      {code === 'email_not_verified' ? (
-        <TextLink
-          label="Renvoyer l'email de confirmation"
-          onPress={() =>
-            router.push({
-              pathname: '/(auth)/check-email',
-              params: { email: email.trim().toLowerCase() },
-            })
-          }
-        />
-      ) : null}
+      <View style={styles.form}>
+        <ErrorBanner tone="night" message={banner} />
 
-      <TextLink
-        label="Mot de passe oublié"
-        onPress={() => router.push('/(auth)/forgot-password')}
-      />
-    </Screen>
+        <TextField
+          tone="night"
+          label="Email/Pseudo"
+          value={identifier}
+          onChangeText={setIdentifier}
+          placeholder="amina ou amina@email.com"
+          autoCapitalize="none"
+          autoComplete="username"
+          keyboardType="default"
+          textContentType="username"
+        />
+        <PasswordField
+          tone="night"
+          label="Mot de passe"
+          value={password}
+          onChangeText={setPassword}
+          placeholder="Soleil2024!"
+          autoComplete="password"
+        />
+      </View>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  logo: {
-    width: '100%',
-    height: 240,
+  title: {
+    textAlign: 'center',
+    fontSize: 34,
+    lineHeight: 42,
+    fontFamily: fonts.serif,
+    color: night.gold,
     alignSelf: 'center',
-    marginBottom: spacing.sm,
+    width: '100%',
   },
-  actions: {
-    gap: spacing.md,
-    marginBottom: spacing.sm,
+  mark: {
+    alignItems: 'center',
+    marginBottom: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  form: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: spacing.xl,
+  },
+  footerSlot: {
+    paddingHorizontal: 24,
+    paddingTop: spacing.md,
+  },
+  footer: {
+    gap: spacing.sm,
+  },
+  cta: {
+    minHeight: 56,
+    height: 56,
+    borderRadius: 16,
   },
 });

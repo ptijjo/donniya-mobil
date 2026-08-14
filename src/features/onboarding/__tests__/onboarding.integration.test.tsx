@@ -16,6 +16,7 @@ describe('OnboardingScreen', () => {
     );
 
     const screen = renderWithProviders(<OnboardingScreen />);
+    expect(screen.getByLabelText('Donniya')).toBeTruthy();
     fireEvent.press(screen.getByTestId('chip-Apprendre'));
     fireEvent.press(screen.getByTestId('button-Continuer'));
 

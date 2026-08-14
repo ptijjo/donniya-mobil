@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/logo/logo.png",
     "scheme": "donniya",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
@@ -14,7 +14,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FBF6F1",
+        "backgroundColor": "#111111",
         "foregroundImage": "./assets/logo/logo.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -31,11 +31,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FBF6F1",
-          "image": "./assets/logo/logo.png",
-          "imageWidth": 200
+          "backgroundColor": "#111111",
+          "image": "./assets/logo/acceuil-night.png",
+          "imageWidth": 240
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

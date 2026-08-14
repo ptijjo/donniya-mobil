@@ -1,0 +1,119 @@
+---
+description: Taxonomie thèmes Donniya — 4 axes, sous-thèmes, phases futures (anti-fourre-tout)
+alwaysApply: true
+---
+
+# Taxonomie & arborescence des thèmes
+
+## Règle d’or UX
+**Ne jamais montrer tous les thèmes au même niveau.** Entonnoir max 3 niveaux :
+
+1. **Niveau 1 — Grands axes** (≤ 4, visibles Accueil / Explorer)
+2. **Niveau 2 — Sous-thématiques** (après clic sur un axe, ou 2ᵉ étape Compose)
+3. **Niveau 3 — Tags libres `#`** → **phase 2** (pas en V1)
+
+Loi de Hick : plus de choix au même écran = hésitation. Accueil ≠ catalogue.
+
+## Thème ≠ format (obligatoire)
+| Dimension | Exemples | Où |
+|-----------|----------|-----|
+| **Thème** (axe / sous-thème) | Histoire, Langues & Éducation | `categories` (hiérarchie parent/enfant) |
+| **Format** | Discussion/post, Figure héritage, Livre | type de contenu / route feature |
+
+Un livre sur le Mali = format **Bibliothèque** + thème **Histoire**.  
+Un débat sur les langues = format **Post** + thème **Société**.
+
+**Interdit** : fusionner heritage/library dans l’arbre des catégories posts. Explorer peut *lier* vers Héros / Bibliothèque, sans confondre les IDs.
+
+Sélecteur de format Explorer (V1) : **Tout | Discussions | Héros | Livres**  
+Pas Articles / Podcasts / Médias tant que l’API ne les expose pas.
+
+## Niveau 1 — 4 axes (figés)
+
+| Slug | Nom UI | Rôle produit |
+|------|--------|--------------|
+| `histoire-patrimoine` | Histoire & Patrimoine | Apprendre / socle |
+| `societe-debats` | Société & Débats | Débattre / enjeux |
+| `savoirs-transmission` | Savoirs & Transmission | Transmettre / ressources |
+| `cultures-expressions` | Cultures & Expressions | Identité / création |
+
+Accueil : **uniquement** ces 4 chips (pas la liste plate actuelle à 10).  
+Explorer : **4 grandes cartes**, puis sous-page par axe.
+
+## Niveau 2 — sous-thèmes lean MVP (feuilles)
+
+Le `categoryId` d’un **post** pointe vers une **feuille** (niveau 2). L’axe = `parent`.
+
+### `histoire-patrimoine`
+| Slug | Nom UI |
+|------|--------|
+| `royaumes-empires` | Royaumes & Empires |
+| `figures-heros` | Figures & Héros |
+| `resistances-independances` | Résistances & Indépendances |
+
+### `societe-debats`
+| Slug | Nom UI |
+|------|--------|
+| `langues-education` | Langues & Éducation |
+| `economie-souverainete` | Économie & Souveraineté |
+| `jeunesse-diaspora` | Jeunesse & Diaspora |
+| `politique-citoyennete` | Politique & Citoyenneté |
+
+### `savoirs-transmission`
+| Slug | Nom UI |
+|------|--------|
+| `philosophie-tradition-orale` | Philosophie & Tradition orale |
+| `sciences-inventions` | Sciences & Inventions |
+| `lectures` | Lectures |
+
+(`lectures` = pont UX vers Bibliothèque ; pas un type média inventé.)
+
+### `cultures-expressions`
+| Slug | Nom UI |
+|------|--------|
+| `litterature-poesie` | Littérature & Poésie |
+| `arts-architecture` | Arts & Architecture |
+| `musique-rites` | Musique & Rites |
+
+**Total V1** : 4 parents + 12 feuilles. Ne pas ajouter de feuilles sans OK produit.
+
+## UX par écran (rappel)
+
+| Écran | Comportement |
+|-------|----------------|
+| Accueil | 4 chips axes + fil chrono + badge axe ; pas de grille de toutes les feuilles |
+| Explorer | 4 cartes axes → sous-page chips niveau 2 + contenu ; + Héros / Livres |
+| Compose | Étape 1 axe → étape 2 sous-thème (pas 16 chips d’un coup) |
+| Débat / post | Badge = nom feuille (ou axe dérivé) |
+
+## Contrat API (à implémenter / respecter)
+
+- `Category` : `id` CUID string, `slug`, `name`, `sortOrder`, **`parentId` optionnel** (`null` = axe).
+- `GET /categories` : racines et/ou `?parentId=` ; ne pas inventer de hiérarchie côté mobile seule.
+- Posts : `categoryId` = **feuille** uniquement.
+- Seed : remplacer la liste plate (`histoire`, `culture`, … `debat`) par les 4+12 ci-dessus.
+- Mapping migration : ancien slug → nouvelle feuille (ex. `langues` → `langues-education`, `debat` → **supprimé** comme catégorie : le débat est un format d’écran, pas un thème).
+- IDs = **CUID string**, jamais `number` / `uint` auto-increment.
+
+## Seed actuel à migrer (référence)
+Ancienne liste plate (obsolete après migration) :  
+`histoire`, `culture`, `langues`, `societe`, `education`, `economie`, `entrepreneuriat`, `sciences-tech`, `diaspora`, `debat`.
+
+## Phases ultérieures (ne pas coder sans OK explicite)
+
+Documentées ici pour **ne pas perdre** la vision — hors V1 :
+
+| Phase | Contenu | Notes |
+|-------|---------|--------|
+| **2a — Tags `#`** | Niveau 3 libre sur posts | Modèle tags + recherche ; pas de dossiers rigides pour chaque micro-sujet |
+| **2b — Feuilles enrichies** | Archives & Historiographie ; Podcasts & Médias ; scinder Musique / Rites | Seulement si catalogue réel côté API |
+| **2c — Featured / À la une** | Bannière Accueil seedée ou éditoriale | Voir checklist Couche B |
+| **2d — Recherche unifiée** | Posts + library + heritage | Endpoint dédié |
+| **Plus tard** | Follows sur thèmes, abonnements axe, événements, mode invité lecture Explorer | Voir **08.MVP-Perimetre** exclus |
+
+## Interdit
+- Afficher 10+ catégories au même niveau sur Accueil.
+- Inventer Podcasts / Articles / Vidéos / Événements en UI sans contrat API.
+- Remettre une catégorie seed « Débat ».
+- Hashtags ou parent/enfant **mockés uniquement mobile** sans seed API.
+- Nouveaux axes au-delà des 4 sans décision produit explicite.

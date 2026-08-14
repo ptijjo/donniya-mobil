@@ -1,15 +1,18 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { colors, tapMin } from '@/theme';
+import { colors, fonts, night, tapMin } from '@/theme';
 import { AppText } from '@/ui/AppText';
 
 type ChipProps = {
   label: string;
   selected?: boolean;
   onPress: () => void;
+  tone?: 'day' | 'night';
 };
 
-export function Chip({ label, selected = false, onPress }: ChipProps) {
+export function Chip({ label, selected = false, onPress, tone = 'day' }: ChipProps) {
+  const nightTone = tone === 'night';
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -17,9 +20,26 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
       accessibilityLabel={label}
       onPress={onPress}
       testID={`chip-${label}`}
-      style={[styles.chip, selected && styles.selected]}
+      style={[
+        styles.chip,
+        nightTone ? styles.chipNight : null,
+        selected && (nightTone ? styles.selectedNight : styles.selected),
+      ]}
     >
-      <AppText variant={selected ? 'button' : 'caption'}>{label}</AppText>
+      <AppText
+        style={
+          selected
+            ? nightTone
+              ? styles.labelSelectedNight
+              : undefined
+            : nightTone
+              ? styles.labelNight
+              : undefined
+        }
+        variant={selected ? 'button' : 'caption'}
+      >
+        {label}
+      </AppText>
     </Pressable>
   );
 }
@@ -30,12 +50,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: 'transparent',
     justifyContent: 'center',
+  },
+  chipNight: {
+    borderColor: night.gold,
   },
   selected: {
     backgroundColor: colors.brand,
     borderColor: colors.brand,
+  },
+  selectedNight: {
+    backgroundColor: night.gold,
+    borderColor: night.gold,
+  },
+  labelNight: {
+    color: night.ink,
+    fontFamily: fonts.sans,
+  },
+  labelSelectedNight: {
+    color: night.goldFg,
+    fontFamily: fonts.sansSemi,
   },
 });

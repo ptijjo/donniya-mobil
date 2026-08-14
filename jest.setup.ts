@@ -60,9 +60,18 @@ jest.mock('@shopify/flash-list', () => {
   return { FlashList: FlatList };
 });
 
+jest.mock('expo-font', () => ({
+  useFonts: jest.fn(() => [true, null]),
+}));
+
 jest.mock('expo-image', () => {
   const { Image } = require('react-native');
   return { Image };
+});
+
+jest.mock('expo-linear-gradient', () => {
+  const { View } = require('react-native');
+  return { LinearGradient: View };
 });
 
 jest.mock('expo-image-picker', () => ({

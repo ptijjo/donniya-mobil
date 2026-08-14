@@ -58,7 +58,7 @@ export function PostCard({ post, categoryName, onPress, onLike, onReport }: Post
           {post.body}
         </AppText>
         {post.imageUrl ? (
-          <Image source={{ uri: post.imageUrl }} style={styles.image} contentFit="cover" />
+          <Image source={{ uri: post.imageUrl }} style={styles.image} contentFit="contain" />
         ) : null}
       </Pressable>
 
@@ -73,9 +73,9 @@ export function PostCard({ post, categoryName, onPress, onLike, onReport }: Post
           <Ionicons
             name={post.likedByMe ? 'heart' : 'heart-outline'}
             size={18}
-            color={post.likedByMe ? colors.brand : colors.muted}
+            color={post.likedByMe ? colors.gold : colors.muted}
           />
-          <AppText variant={post.likedByMe ? 'brand' : 'muted'}>{post.likeCount}</AppText>
+          <AppText variant={post.likedByMe ? 'gold' : 'muted'}>{post.likeCount}</AppText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -159,8 +159,9 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 180,
+    height: 200,
     borderRadius: radius.xl,
+    backgroundColor: colors.surface,
   },
   footer: {
     flexDirection: 'row',

@@ -1,3 +1,3 @@
-import { FeedScreen } from '@/features/posts/screens/FeedScreen';
+import { HomeScreen } from '@/features/posts/screens/HomeScreen';
 
-export default FeedScreen;
+export default HomeScreen;

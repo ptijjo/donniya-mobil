@@ -12,11 +12,20 @@ function fillRegister(
 ) {
   fireEvent.changeText(screen.getByTestId('input-Email'), 'a@b.com');
   fireEvent.changeText(screen.getByTestId('input-Pseudo'), 'alice');
+  fireEvent.press(screen.getByTestId('button-Suivant'));
   fireEvent.changeText(screen.getByTestId('input-Mot de passe'), password);
   fireEvent.press(screen.getByTestId("button-S'inscrire"));
 }
 
 describe('RegisterScreen', () => {
+  it('affiche au plus deux champs à la première étape', () => {
+    const screen = renderWithProviders(<RegisterScreen />);
+    expect(screen.getByTestId('input-Email')).toBeTruthy();
+    expect(screen.getByTestId('input-Pseudo')).toBeTruthy();
+    expect(screen.queryByTestId('input-Mot de passe')).toBeNull();
+    expect(screen.getByTestId('button-Suivant')).toBeTruthy();
+  });
+
   it('bloque un mot de passe faible sans appeler l’API', async () => {
     let called = false;
     server.use(

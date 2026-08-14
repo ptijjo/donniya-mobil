@@ -1,7 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { PostDetailScreen } from '@/features/posts/screens/PostDetailScreen';
-import { API, http, jsonOk, post } from '@/test/msw/http';
+import { API, category, categoryAxis, http, jsonOk, post } from '@/test/msw/http';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 
@@ -12,9 +12,22 @@ const comment = {
   username: 'bob',
   body: 'Un commentaire utile.',
   status: 'published',
-  likeCount: 0,
+  likeCount: 2,
   likedByMe: false,
   createdAt: '2026-08-13T17:05:00Z',
+};
+
+const reply = {
+  id: 'clcomment02reply00000000001',
+  postId: post.id,
+  userId: 'cluser02',
+  username: 'cara',
+  parentId: comment.id,
+  body: 'Une réponse au fil.',
+  status: 'published',
+  likeCount: 0,
+  likedByMe: false,
+  createdAt: '2026-08-13T17:10:00Z',
 };
 
 describe('PostDetailScreen', () => {
@@ -26,18 +39,20 @@ describe('PostDetailScreen', () => {
     delete (global as { __routeParams?: Record<string, string> }).__routeParams;
   });
 
-  it('charge le post, les commentaires, et envoie un commentaire', async () => {
+  it('affiche le débat, like/save, et envoie un commentaire', async () => {
     let created = false;
     let liked = false;
     let saved = false;
+    let commentLiked = false;
     server.use(
       http.get(`${API}/posts/${post.id}`, () => jsonOk(post)),
-      http.get(`${API}/posts/${post.id}/comments`, () => jsonOk([comment])),
+      http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
+      http.get(`${API}/posts/${post.id}/comments`, () => jsonOk([comment, reply])),
       http.post(`${API}/posts/${post.id}/comments`, async ({ request }) => {
         const body = (await request.json()) as { body: string };
         expect(body.body).toBe('Ma réponse');
         created = true;
-        return jsonOk({ ...comment, id: 'clcomment02example000000002', body: body.body }, 201);
+        return jsonOk({ ...comment, id: 'clcomment03example000000003', body: body.body }, 201);
       }),
       http.post(`${API}/posts/${post.id}/like`, () => {
         liked = true;
@@ -47,21 +62,36 @@ describe('PostDetailScreen', () => {
         saved = true;
         return jsonOk({ message: 'Publication sauvegardée' });
       }),
+      http.post(`${API}/comments/${comment.id}/like`, () => {
+        commentLiked = true;
+        return jsonOk({ message: 'Like commentaire' });
+      }),
     );
 
     const screen = renderWithProviders(<PostDetailScreen />);
+    await screen.findByText('Débat');
     await screen.findByText(post.body);
+    expect(screen.getByText('Royaumes & Empires')).toBeTruthy();
+    expect(screen.getByText('Populaires')).toBeTruthy();
+    expect(screen.getByText('Récents')).toBeTruthy();
+    expect(screen.queryByText('Pour')).toBeNull();
+    expect(screen.queryByText('Contre')).toBeNull();
     await screen.findByText('Un commentaire utile.');
-    fireEvent.press(screen.getByTestId(`like-${post.id}`));
-    fireEvent.press(screen.getByTestId(`save-${post.id}`));
+    expect(screen.getByText('Voir 1 réponse')).toBeTruthy();
 
-    fireEvent.changeText(screen.getByTestId('input-Ta réponse'), 'Ma réponse');
-    fireEvent.press(screen.getByTestId('button-Répondre'));
+    fireEvent.press(screen.getByTestId('debate-menu'));
+    fireEvent.press(screen.getByTestId(`like-${post.id}`));
+    fireEvent.press(screen.getByTestId('button-Suivre'));
+    fireEvent.press(screen.getByTestId(`comment-like-${comment.id}`));
+
+    fireEvent.changeText(screen.getByTestId('input-débat-réponse'), 'Ma réponse');
+    fireEvent.press(screen.getByTestId('button-Envoyer'));
 
     await waitFor(() => {
       expect(created).toBe(true);
       expect(liked).toBe(true);
       expect(saved).toBe(true);
+      expect(commentLiked).toBe(true);
     });
   });
 });

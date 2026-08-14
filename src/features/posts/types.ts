@@ -39,4 +39,5 @@ export type ListPostsParams = {
   page?: number;
   limit?: number;
   category?: string;
+  authorId?: string;
 };
