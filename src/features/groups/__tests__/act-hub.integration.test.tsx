@@ -7,6 +7,6 @@ describe('ActHubScreen', () => {
     expect(screen.getByLabelText('Donniya')).toBeTruthy();
     expect(await screen.findByTestId('hub-groups')).toBeTruthy();
     expect(screen.getByTestId('hub-projects')).toBeTruthy();
-    expect(screen.getByText('Débats')).toBeTruthy();
+    expect(screen.getByText('Agir')).toBeTruthy();
   });
 });

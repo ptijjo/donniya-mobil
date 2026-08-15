@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { categoryRoots } from '@/features/categories/api';
+import { useCategories } from '@/features/categories/hooks';
 import { useHeritageFigures } from '@/features/heritage/hooks';
 import { useLibraryBooks } from '@/features/library/hooks';
 import { useNotifications } from '@/features/notifications/hooks';
@@ -13,6 +15,7 @@ import { errorMessage } from '@/lib/error-message';
 import { colors, fonts, radius, spacing, tapMin } from '@/theme';
 import { AppText } from '@/ui/AppText';
 import { Avatar } from '@/ui/Avatar';
+import { Chip } from '@/ui/Chip';
 import { ErrorBanner } from '@/ui/ErrorBanner';
 import { Screen } from '@/ui/Screen';
 
@@ -38,18 +41,11 @@ const LINKS: HomeLink[] = [
     href: '/(app)/discussions',
   },
   {
-    id: 'heros',
-    label: 'Héros',
-    hint: 'Figures à transmettre',
-    icon: 'people-outline',
-    href: '/(app)/heritage',
-  },
-  {
-    id: 'livres',
-    label: 'Bibliothèque',
-    hint: 'Ouvrages à lire',
-    icon: 'book-outline',
-    href: '/(app)/library',
+    id: 'explorer',
+    label: 'Explorer',
+    hint: 'Discussions, histoire et livres',
+    icon: 'compass-outline',
+    href: '/(app)/(tabs)/savoir',
   },
 ];
 
@@ -57,12 +53,14 @@ export function HomeScreen() {
   const router = useRouter();
   const me = useMe();
   const notifications = useNotifications();
+  const categories = useCategories();
   const figures = useHeritageFigures({ limit: 50 });
   const books = useLibraryBooks({ limit: 50 });
   const posts = usePosts({ limit: 20 });
 
   const unreadCount = (notifications.data ?? []).filter((item) => !item.read).length;
   const greetingName = me.data?.username ?? '';
+  const axes = categoryRoots(categories.data ?? []).slice(0, 4);
   const slot = dailyFeaturedSlot();
 
   const featured = (() => {
@@ -100,7 +98,7 @@ export function HomeScreen() {
           body: item.summary,
           imageUrl: item.coverUrl,
           imageLabel: `Couverture de ${item.title}`,
-          imageFit: 'cover' as const,
+          imageFit: 'contain' as const,
           imagePosition: 'center' as const,
           cta: 'Lire',
           onPress: () => router.push(`/(app)/library/${item.id}`),
@@ -144,6 +142,7 @@ export function HomeScreen() {
   const refreshing =
     me.isRefetching ||
     notifications.isRefetching ||
+    categories.isRefetching ||
     figures.isRefetching ||
     books.isRefetching ||
     posts.isRefetching;
@@ -152,6 +151,7 @@ export function HomeScreen() {
     void Promise.all([
       me.refetch(),
       notifications.refetch(),
+      categories.refetch(),
       figures.refetch(),
       books.refetch(),
       posts.refetch(),
@@ -199,6 +199,30 @@ export function HomeScreen() {
         </Pressable>
       </View>
 
+      {axes.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.axesScroll}
+          contentContainerStyle={styles.axesRow}
+        >
+          {axes.map((axis) => (
+            <Chip
+              key={axis.id}
+              label={axis.name}
+              tone="night"
+              onPress={() =>
+                router.push({
+                  pathname: '/(app)/discussions',
+                  params: { category: axis.slug },
+                })
+              }
+              testID={`home-axis-${axis.slug}`}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+
       <AppText variant="muted" style={styles.eyebrow}>
         Aujourd’hui
       </AppText>
@@ -219,7 +243,7 @@ export function HomeScreen() {
             <View
               style={[
                 styles.featuredImageWrap,
-                featured.imageFit === 'contain' && styles.featuredImageWrapPortrait,
+                featured.imageFit === 'contain' && styles.featuredImageWrapContained,
               ]}
             >
               <Image
@@ -332,6 +356,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansBold,
     lineHeight: 12,
   },
+  axesScroll: {
+    flexGrow: 0,
+    marginBottom: spacing.md,
+  },
+  axesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
   eyebrow: {
     marginBottom: spacing.sm,
     textTransform: 'uppercase',
@@ -355,7 +389,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     overflow: 'hidden',
   },
-  featuredImageWrapPortrait: {
+  featuredImageWrapContained: {
     height: 240,
     backgroundColor: '#0A0A0A',
   },

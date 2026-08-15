@@ -50,6 +50,19 @@ describe('LoginScreen', () => {
     await screen.findByText('Ce compte est banni.');
   });
 
+  it('affiche le message suspendu', async () => {
+    server.use(
+      http.post(`${API}/auth/login`, () =>
+        jsonError(403, 'suspended', 'Ce compte est temporairement suspendu'),
+      ),
+    );
+
+    const screen = renderWithProviders(<LoginScreen />);
+    fillLogin(screen);
+
+    await screen.findByText('Ce compte est temporairement suspendu');
+  });
+
   it('propose un œil pour afficher le mot de passe et des exemples dans les champs', () => {
     const screen = renderWithProviders(<LoginScreen />);
     expect(screen.getByLabelText('Donniya')).toBeTruthy();

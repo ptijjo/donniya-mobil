@@ -12,6 +12,7 @@ type DebateCommentRowProps = {
   replyCount?: number;
   onLike: () => void;
   onReply: () => void;
+  onReport?: () => void;
   onShowReplies?: () => void;
   repliesExpanded?: boolean;
 };
@@ -21,6 +22,7 @@ export function DebateCommentRow({
   replyCount = 0,
   onLike,
   onReply,
+  onReport,
   onShowReplies,
   repliesExpanded = false,
 }: DebateCommentRowProps) {
@@ -67,6 +69,19 @@ export function DebateCommentRow({
               Répondre
             </AppText>
           </Pressable>
+          {onReport ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Signaler"
+              onPress={onReport}
+              style={styles.action}
+              testID={`comment-report-${comment.id}`}
+            >
+              <AppText variant="muted" style={styles.actionLabel}>
+                Signaler
+              </AppText>
+            </Pressable>
+          ) : null}
         </View>
         {replyCount > 0 && onShowReplies ? (
           <Pressable

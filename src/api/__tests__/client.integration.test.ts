@@ -55,12 +55,21 @@ describe('client API — contrat donniya-api', () => {
     });
   });
 
-  it('propage banned et registration_expired', async () => {
+  it('propage banned, suspended et registration_expired', async () => {
     server.use(
       http.post(`${API}/auth/login`, () => jsonError(403, 'banned', 'Ce compte est banni.')),
     );
     await expect(login({ login: 'a@b.com', password: 'x' })).rejects.toMatchObject({
       code: 'banned',
+    });
+
+    server.use(
+      http.post(`${API}/auth/login`, () =>
+        jsonError(403, 'suspended', 'Ce compte est temporairement suspendu'),
+      ),
+    );
+    await expect(login({ login: 'a@b.com', password: 'x' })).rejects.toMatchObject({
+      code: 'suspended',
     });
 
     server.use(

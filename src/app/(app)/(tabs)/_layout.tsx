@@ -83,9 +83,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="agir"
         options={{
-          title: 'Débats',
+          title: 'Agir',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles-outline" size={size} color={color} />
+            <Ionicons name="flash-outline" size={size} color={color} />
           ),
         }}
       />

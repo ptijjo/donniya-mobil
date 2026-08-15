@@ -45,7 +45,12 @@ jest.mock('expo-router', () => {
     useLocalSearchParams: () => (global as { __routeParams?: Record<string, string> }).__routeParams ?? {},
     useSegments: () => [],
     usePathname: () => '/',
-    Redirect: () => null,
+    Redirect: ({ href }: { href: string }) => {
+      React.useEffect(() => {
+        replace(href);
+      }, [href]);
+      return null;
+    },
     Stack: Object.assign(() => null, { Screen: () => null }),
     Tabs: Object.assign(({ children }: { children: React.ReactNode }) => children, {
       Screen: () => null,
@@ -85,5 +90,14 @@ jest.mock('expo-image-picker', () => ({
         fileName: 'avatar-test.jpg',
       },
     ],
+  })),
+}));
+
+jest.mock('expo-image-manipulator', () => ({
+  SaveFormat: { JPEG: 'jpeg', PNG: 'png', WEBP: 'webp' },
+  manipulateAsync: jest.fn(async (uri: string) => ({
+    uri,
+    width: 512,
+    height: 512,
   })),
 }));

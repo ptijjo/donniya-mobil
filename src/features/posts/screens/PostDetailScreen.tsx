@@ -21,6 +21,7 @@ import {
 } from '@/features/comments/hooks';
 import { DebateCommentRow } from '@/features/posts/components/DebateCommentRow';
 import { usePost, useTogglePostLike, useTogglePostSave } from '@/features/posts/hooks';
+import { useMe } from '@/features/users/hooks';
 import { errorMessage } from '@/lib/error-message';
 import { colors, fonts, radius, spacing, tapMin } from '@/theme';
 import { AppRefreshControl } from '@/ui/AppRefreshControl';
@@ -40,6 +41,7 @@ export function PostDetailScreen() {
   const postId = typeof id === 'string' ? id : '';
 
   const post = usePost(postId);
+  const me = useMe();
   const categories = useCategories();
   const comments = useComments(postId);
   const createComment = useCreateComment(postId);
@@ -195,8 +197,25 @@ export function PostDetailScreen() {
             }}
             style={styles.menuItem}
           >
-            <AppText variant="muted">Signaler</AppText>
+            <AppText variant="muted">Signaler la discussion</AppText>
           </Pressable>
+          {item.userId && item.userId !== me.data?.id ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Signaler l’auteur"
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({
+                  pathname: '/(app)/report',
+                  params: { targetType: 'user', targetId: item.userId },
+                });
+              }}
+              style={styles.menuItem}
+              testID="debate-report-author"
+            >
+              <AppText variant="muted">Signaler l’auteur</AppText>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -305,6 +324,12 @@ export function PostDetailScreen() {
                   repliesExpanded={open}
                   onLike={() => likeComment.mutate({ id: comment.id, liked: comment.likedByMe })}
                   onReply={() => focusComposer(comment.id)}
+                  onReport={() =>
+                    router.push({
+                      pathname: '/(app)/report',
+                      params: { targetType: 'comment', targetId: comment.id },
+                    })
+                  }
                   onShowReplies={
                     replies.length > 0
                       ? () =>
@@ -322,6 +347,12 @@ export function PostDetailScreen() {
                           comment={reply}
                           onLike={() => likeComment.mutate({ id: reply.id, liked: reply.likedByMe })}
                           onReply={() => focusComposer(comment.id)}
+                          onReport={() =>
+                            router.push({
+                              pathname: '/(app)/report',
+                              params: { targetType: 'comment', targetId: reply.id },
+                            })
+                          }
                         />
                       </View>
                     ))

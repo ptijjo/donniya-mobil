@@ -13,8 +13,8 @@ import { useRouter } from 'expo-router';
 
 import { categoryChildren, categoryRoots } from '@/features/categories/api';
 import { useCategories } from '@/features/categories/hooks';
+import { useHeritageFigures, useToggleHeritageSave } from '@/features/heritage/hooks';
 import { useLibraryBooks, useToggleLibrarySave } from '@/features/library/hooks';
-import { useProjects } from '@/features/projects/hooks';
 import { errorMessage } from '@/lib/error-message';
 import { categoryTints, colors, fonts, radius, spacing, tapMin } from '@/theme';
 import { AppRefreshControl } from '@/ui/AppRefreshControl';
@@ -22,12 +22,12 @@ import { AppText } from '@/ui/AppText';
 import { ErrorBanner } from '@/ui/ErrorBanner';
 import { Screen } from '@/ui/Screen';
 
-type ExploreTab = 'sujets' | 'ressources' | 'projets';
+type ExploreTab = 'discussions' | 'histoire' | 'livre';
 
 const TABS: { id: ExploreTab; label: string }[] = [
-  { id: 'sujets', label: 'Sujets' },
-  { id: 'ressources', label: 'Ressources' },
-  { id: 'projets', label: 'Projets' },
+  { id: 'discussions', label: 'Discussions' },
+  { id: 'histoire', label: 'Histoire' },
+  { id: 'livre', label: 'Livre' },
 ];
 
 const SUBJECT_ICONS = [
@@ -39,28 +39,31 @@ const SUBJECT_ICONS = [
 
 export function KnowledgeHubScreen() {
   const router = useRouter();
-  const [tab, setTab] = useState<ExploreTab>('sujets');
+  const [tab, setTab] = useState<ExploreTab>('discussions');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [axisId, setAxisId] = useState<string | undefined>();
 
   const categories = useCategories();
-  const books = useLibraryBooks({ limit: 5 });
-  const projects = useProjects({ limit: 10 });
+  const books = useLibraryBooks({ limit: 10 });
+  const figures = useHeritageFigures({ limit: 10 });
   const toggleBookSave = useToggleLibrarySave();
+  const toggleFigureSave = useToggleHeritageSave();
 
   const q = query.trim().toLowerCase();
 
   const roots = useMemo(() => {
-    const list = categoryRoots(categories.data ?? []);
+    const list = categoryRoots(categories.data ?? []).slice(0, 4);
     if (!q) return list;
     return list.filter((item) => item.name.toLowerCase().includes(q));
   }, [categories.data, q]);
 
   const leaves = useMemo(() => {
     if (!axisId) return [];
-    return categoryChildren(categories.data ?? [], axisId);
-  }, [categories.data, axisId]);
+    const list = categoryChildren(categories.data ?? [], axisId);
+    if (!q) return list;
+    return list.filter((item) => item.name.toLowerCase().includes(q));
+  }, [categories.data, axisId, q]);
 
   const selectedAxis = useMemo(
     () => (categories.data ?? []).find((item) => item.id === axisId),
@@ -76,27 +79,27 @@ export function KnowledgeHubScreen() {
     );
   }, [books.data?.items, q]);
 
-  const projectItems = useMemo(() => {
-    const list = projects.data?.items ?? [];
+  const featuredFigures = useMemo(() => {
+    const list = figures.data?.items ?? [];
     if (!q) return list;
     return list.filter((item) => item.name.toLowerCase().includes(q));
-  }, [projects.data?.items, q]);
+  }, [figures.data?.items, q]);
 
   const loading =
-    (tab === 'sujets' && categories.isLoading) ||
-    (tab === 'ressources' && books.isLoading) ||
-    (tab === 'projets' && projects.isLoading);
+    (tab === 'discussions' && categories.isLoading) ||
+    (tab === 'livre' && books.isLoading) ||
+    (tab === 'histoire' && figures.isLoading);
 
   const error =
-    (tab === 'sujets' && categories.error) ||
-    (tab === 'ressources' && books.error) ||
-    (tab === 'projets' && projects.error);
+    (tab === 'discussions' && categories.error) ||
+    (tab === 'livre' && books.error) ||
+    (tab === 'histoire' && figures.error);
 
   const refreshing =
-    categories.isRefetching || books.isRefetching || projects.isRefetching;
+    categories.isRefetching || books.isRefetching || figures.isRefetching;
 
   const onRefresh = () => {
-    void Promise.all([categories.refetch(), books.refetch(), projects.refetch()]);
+    void Promise.all([categories.refetch(), books.refetch(), figures.refetch()]);
   };
 
   return (
@@ -145,7 +148,10 @@ export function KnowledgeHubScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={item.label}
-              onPress={() => setTab(item.id)}
+              onPress={() => {
+                setTab(item.id);
+                if (item.id !== 'discussions') setAxisId(undefined);
+              }}
               style={styles.tab}
               testID={`explore-tab-${item.id}`}
             >
@@ -177,10 +183,10 @@ export function KnowledgeHubScreen() {
             />
           }
         >
-          {tab === 'sujets' ? (
+          {tab === 'discussions' ? (
             <View>
               <AppText variant="muted" style={styles.sectionLabel}>
-                {selectedAxis ? selectedAxis.name : 'Grands axes'}
+                {selectedAxis ? selectedAxis.name : 'Discussions par thème'}
               </AppText>
               {selectedAxis ? (
                 <Pressable
@@ -196,7 +202,7 @@ export function KnowledgeHubScreen() {
               ) : null}
 
               {!selectedAxis && roots.length === 0 ? (
-                <AppText variant="muted">Aucun sujet pour l’instant.</AppText>
+                <AppText variant="muted">Aucun thème pour l’instant.</AppText>
               ) : null}
 
               {!selectedAxis
@@ -253,7 +259,7 @@ export function KnowledgeHubScreen() {
                     <View style={styles.subjectCopy}>
                       <AppText style={styles.subjectTitle}>Toutes les discussions</AppText>
                       <AppText variant="muted" style={styles.subjectMeta}>
-                        Filtrer l’accueil par cet axe
+                        Filtrer le fil par cet axe
                       </AppText>
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={colors.gold} />
@@ -294,11 +300,84 @@ export function KnowledgeHubScreen() {
             </View>
           ) : null}
 
-          {tab === 'ressources' ? (
+          {tab === 'histoire' ? (
             <View>
               <View style={styles.sectionHead}>
                 <AppText variant="muted" style={styles.sectionLabelInline}>
-                  Ressources mises en avant
+                  Histoire
+                </AppText>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Voir toutes les figures"
+                  onPress={() => router.push('/(app)/heritage')}
+                  testID="hub-heritage"
+                >
+                  <AppText variant="gold">Voir tout</AppText>
+                </Pressable>
+              </View>
+
+              {featuredFigures.length === 0 ? (
+                <AppText variant="muted">Aucune figure pour l’instant.</AppText>
+              ) : (
+                featuredFigures.map((figure) => (
+                  <View key={figure.id} style={styles.resourceCard}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={figure.name}
+                      onPress={() => router.push(`/(app)/heritage/${figure.id}`)}
+                      style={styles.resourceMain}
+                      testID={`explore-figure-${figure.id}`}
+                    >
+                      {figure.imageUrl ? (
+                        <Image
+                          source={{ uri: figure.imageUrl }}
+                          style={styles.cover}
+                          contentFit="contain"
+                          recyclingKey={figure.id}
+                        />
+                      ) : (
+                        <View style={[styles.cover, styles.coverFallback]}>
+                          <Ionicons name="person-outline" size={28} color={colors.gold} />
+                        </View>
+                      )}
+                      <View style={styles.resourceCopy}>
+                        <AppText style={styles.resourceTitle} numberOfLines={2}>
+                          {figure.name}
+                        </AppText>
+                        <AppText variant="muted" numberOfLines={2}>
+                          {figure.body}
+                        </AppText>
+                      </View>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        figure.savedByMe ? 'Retirer des enregistrés' : 'Enregistrer'
+                      }
+                      hitSlop={12}
+                      onPress={() =>
+                        toggleFigureSave.mutate({ id: figure.id, saved: figure.savedByMe })
+                      }
+                      style={styles.bookmarkBtn}
+                      testID={`explore-figure-save-${figure.id}`}
+                    >
+                      <Ionicons
+                        name={figure.savedByMe ? 'bookmark' : 'bookmark-outline'}
+                        size={20}
+                        color={colors.gold}
+                      />
+                    </Pressable>
+                  </View>
+                ))
+              )}
+            </View>
+          ) : null}
+
+          {tab === 'livre' ? (
+            <View>
+              <View style={styles.sectionHead}>
+                <AppText variant="muted" style={styles.sectionLabelInline}>
+                  Livre
                 </AppText>
                 <Pressable
                   accessibilityRole="button"
@@ -311,7 +390,7 @@ export function KnowledgeHubScreen() {
               </View>
 
               {featuredBooks.length === 0 ? (
-                <AppText variant="muted">Aucune ressource pour l’instant.</AppText>
+                <AppText variant="muted">Aucun livre pour l’instant.</AppText>
               ) : (
                 featuredBooks.map((book) => (
                   <View key={book.id} style={styles.resourceCard}>
@@ -326,7 +405,7 @@ export function KnowledgeHubScreen() {
                         <Image
                           source={{ uri: book.coverUrl }}
                           style={styles.cover}
-                          contentFit="cover"
+                          contentFit="contain"
                           recyclingKey={book.id}
                         />
                       ) : (
@@ -364,69 +443,6 @@ export function KnowledgeHubScreen() {
                   </View>
                 ))
               )}
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Héros et figures"
-                onPress={() => router.push('/(app)/heritage')}
-                style={styles.heritageRow}
-                testID="hub-heritage"
-              >
-                <View style={[styles.subjectThumb, { backgroundColor: `${colors.gold}22` }]}>
-                  <Ionicons name="people-outline" size={22} color={colors.gold} />
-                </View>
-                <View style={styles.subjectCopy}>
-                  <AppText style={styles.subjectTitle}>Héros</AppText>
-                  <AppText variant="muted" style={styles.subjectMeta}>
-                    Figures et savoirs afrodescendants
-                  </AppText>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.gold} />
-              </Pressable>
-            </View>
-          ) : null}
-
-          {tab === 'projets' ? (
-            <View>
-              <AppText variant="muted" style={styles.sectionLabel}>
-                Projets
-              </AppText>
-              {projectItems.length === 0 ? (
-                <AppText variant="muted">Aucun projet pour l’instant.</AppText>
-              ) : (
-                projectItems.map((project) => (
-                  <Pressable
-                    key={project.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Projet ${project.name}`}
-                    onPress={() => router.push(`/(app)/projects/${project.id}`)}
-                    style={styles.subjectRow}
-                    testID={`explore-project-${project.id}`}
-                  >
-                    <View style={[styles.subjectThumb, { backgroundColor: `${colors.act}22` }]}>
-                      <Ionicons name="construct-outline" size={22} color={colors.act} />
-                    </View>
-                    <View style={styles.subjectCopy}>
-                      <AppText style={styles.subjectTitle} numberOfLines={2}>
-                        {project.name}
-                      </AppText>
-                      <AppText variant="muted" style={styles.subjectMeta}>
-                        {project.memberCount} membre{project.memberCount === 1 ? '' : 's'}
-                        {project.groupName ? ` · ${project.groupName}` : ''}
-                      </AppText>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={colors.gold} />
-                  </Pressable>
-                ))
-              )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voir tous les projets"
-                onPress={() => router.push('/(app)/projects')}
-                style={styles.seeAllProjects}
-              >
-                <AppText variant="gold">Voir tous les projets</AppText>
-              </Pressable>
             </View>
           ) : null}
         </ScrollView>
@@ -540,16 +556,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     minHeight: tapMin + 8,
   },
-  heritageRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.xl,
-    paddingVertical: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    minHeight: tapMin + 8,
-  },
   subjectThumb: {
     width: 56,
     height: 56,
@@ -627,10 +633,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
-  },
-  seeAllProjects: {
-    marginTop: spacing.lg,
-    minHeight: tapMin,
-    justifyContent: 'center',
   },
 });

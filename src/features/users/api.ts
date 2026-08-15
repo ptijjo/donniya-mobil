@@ -25,9 +25,16 @@ export type UploadAvatarInput = {
 export async function uploadAvatar(input: UploadAvatarInput): Promise<Profile> {
   const mimeType = input.mimeType ?? 'image/jpeg';
   const fileName = input.fileName ?? 'avatar.jpg';
+  // RN / Expo Go : URI file:// obligatoire ; évite les Content-Type vides.
+  const uri = input.uri.startsWith('file://') || input.uri.startsWith('content://')
+    ? input.uri
+    : input.uri.startsWith('/')
+      ? `file://${input.uri}`
+      : input.uri;
+
   const formData = new FormData();
   formData.append('avatar', {
-    uri: input.uri,
+    uri,
     name: fileName,
     type: mimeType,
   } as unknown as Blob);

@@ -74,7 +74,7 @@ describe('HeritageListScreen', () => {
 });
 
 describe('KnowledgeHubScreen', () => {
-  it('affiche Explorer : sujets, ressources et projets (sans événements)', async () => {
+  it('affiche Explorer : Discussions, Histoire, Livre', async () => {
     server.use(
       http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
       http.get(`${API}/library`, () =>
@@ -86,45 +86,42 @@ describe('KnowledgeHubScreen', () => {
           totalPages: 1,
         }),
       ),
-      http.get(`${API}/projects`, () =>
+      http.get(`${API}/heritage`, () =>
         jsonOk({
-          items: [],
+          items: [heritageFigure],
           page: 1,
           limit: 10,
-          total: 0,
-          totalPages: 0,
+          total: 1,
+          totalPages: 1,
         }),
       ),
     );
 
     const screen = renderWithProviders(<KnowledgeHubScreen />);
     expect(screen.getByText('Explorer')).toBeTruthy();
-    expect(screen.getByText('Sujets')).toBeTruthy();
-    expect(screen.getByText('Ressources')).toBeTruthy();
-    expect(screen.getByText('Projets')).toBeTruthy();
-    expect(screen.queryByText('Événements')).toBeNull();
+    expect(screen.getByText('Discussions')).toBeTruthy();
+    expect(screen.getByText('Histoire')).toBeTruthy();
+    expect(screen.getByText('Livre')).toBeTruthy();
+    expect(screen.queryByText('Tout')).toBeNull();
+    expect(screen.queryByText('Projets')).toBeNull();
 
+    await screen.findByText('Discussions par thème');
     await screen.findByText('Histoire & Patrimoine');
-    expect(screen.getByText('Grands axes')).toBeTruthy();
     expect(screen.getByTestId('explore-subject-histoire-patrimoine')).toBeTruthy();
 
     fireEvent.press(screen.getByTestId('explore-subject-histoire-patrimoine'));
     await screen.findByText('Royaumes & Empires');
-    expect(screen.getByTestId('explore-subject-royaumes-empires')).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Ressources'));
-    await screen.findByText(libraryBook.title);
-    expect(screen.getByText('Ressources mises en avant')).toBeTruthy();
-    expect(screen.getByText('Voir tout')).toBeTruthy();
-    expect(screen.getByTestId('hub-library')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('explore-tab-histoire'));
+    await screen.findByText(heritageFigure.name);
     expect(screen.getByTestId('hub-heritage')).toBeTruthy();
-    expect(screen.getByTestId(`explore-book-save-${libraryBook.id}`)).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Projets'));
-    await screen.findByText(/Aucun projet/i);
+    fireEvent.press(screen.getByTestId('explore-tab-livre'));
+    await screen.findByText(libraryBook.title);
+    expect(screen.getByTestId('hub-library')).toBeTruthy();
   });
 
-  it('enregistre un livre depuis Explorer sans ouvrir le détail', async () => {
+  it('enregistre un livre depuis l’onglet Livre', async () => {
     let saved = false;
     server.use(
       http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
@@ -137,13 +134,13 @@ describe('KnowledgeHubScreen', () => {
           totalPages: 1,
         }),
       ),
-      http.get(`${API}/projects`, () =>
+      http.get(`${API}/heritage`, () =>
         jsonOk({
-          items: [],
+          items: [heritageFigure],
           page: 1,
           limit: 10,
-          total: 0,
-          totalPages: 0,
+          total: 1,
+          totalPages: 1,
         }),
       ),
       http.post(`${API}/library/${libraryBook.id}/save`, () => {
@@ -153,7 +150,7 @@ describe('KnowledgeHubScreen', () => {
     );
 
     const screen = renderWithProviders(<KnowledgeHubScreen />);
-    fireEvent.press(screen.getByText('Ressources'));
+    fireEvent.press(screen.getByTestId('explore-tab-livre'));
     await screen.findByText(libraryBook.title);
     fireEvent.press(screen.getByTestId(`explore-book-save-${libraryBook.id}`));
     await waitFor(() => expect(saved).toBe(true));

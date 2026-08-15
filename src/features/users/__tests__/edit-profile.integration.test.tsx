@@ -30,6 +30,9 @@ describe('EditProfileScreen', () => {
   });
 
   it('uploade une nouvelle photo de profil', async () => {
+    const ImageManipulator = require('expo-image-manipulator') as {
+      manipulateAsync: jest.Mock;
+    };
     server.use(
       http.get(`${API}/users/me`, () => jsonOk(profile)),
       http.post(`${API}/users/me/avatar`, async ({ request }) => {
@@ -37,7 +40,7 @@ describe('EditProfileScreen', () => {
         expect(body.get('avatar')).toBeTruthy();
         return jsonOk({
           ...profile,
-          avatarUrl: 'https://cdn.example.com/avatars/alice.webp',
+          avatarUrl: 'https://cdn.example.com/avatars/alice.webp?v=1',
         });
       }),
     );
@@ -48,9 +51,10 @@ describe('EditProfileScreen', () => {
 
     await waitFor(() => {
       expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalled();
+      expect(ImageManipulator.manipulateAsync).toHaveBeenCalled();
     });
     await waitFor(() => {
-      expect(screen.queryByText(/cdn\.example\.com|Changer la photo/)).toBeTruthy();
+      expect(screen.getByTestId('button-Changer-photo')).toBeTruthy();
     });
   });
 });

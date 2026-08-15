@@ -3,6 +3,8 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import { HomeScreen } from '@/features/posts/screens/HomeScreen';
 import {
   API,
+  category,
+  categoryAxis,
   heritageFigure,
   http,
   jsonOk,
@@ -51,8 +53,9 @@ describe('HomeScreen', () => {
     expect(screen.getByText('Aujourd’hui')).toBeTruthy();
     expect(screen.getByText('Continuer')).toBeTruthy();
     expect(screen.getByTestId('home-link-discussions')).toBeTruthy();
-    expect(screen.getByTestId('home-link-heros')).toBeTruthy();
-    expect(screen.getByTestId('home-link-livres')).toBeTruthy();
+    expect(screen.getByTestId('home-link-explorer')).toBeTruthy();
+    expect(screen.queryByTestId('home-link-heros')).toBeNull();
+    expect(screen.queryByTestId('home-link-livres')).toBeNull();
     expect(screen.queryByTestId('feed-list')).toBeNull();
     expect(screen.queryByText('Discussions populaires')).toBeNull();
 
@@ -60,6 +63,24 @@ describe('HomeScreen', () => {
     expect(screen.getByText(heritageFigure.name)).toBeTruthy();
     expect(screen.getByText('Découvrir')).toBeTruthy();
     expect(screen.getByLabelText(`Portrait de ${heritageFigure.name}`)).toBeTruthy();
+  });
+
+  it('propose les 4 axes et ouvre Discussions filtrées', async () => {
+    server.use(
+      http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
+    );
+    const screen = renderWithProviders(<HomeScreen />);
+    await screen.findByTestId(`home-axis-${categoryAxis.slug}`);
+    fireEvent.press(screen.getByTestId(`home-axis-${categoryAxis.slug}`));
+    await waitFor(() => {
+      const { __router } = require('expo-router') as {
+        __router: { push: jest.Mock };
+      };
+      expect(__router.push).toHaveBeenCalledWith({
+        pathname: '/(app)/discussions',
+        params: { category: categoryAxis.slug },
+      });
+    });
   });
 
   it('ouvre les discussions depuis Continuer', async () => {

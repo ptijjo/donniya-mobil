@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 
@@ -25,6 +26,7 @@ export function EditProfileScreen() {
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
   const [pickerError, setPickerError] = useState('');
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
 
   useEffect(() => {
     if (!me.data) {
@@ -36,6 +38,12 @@ export function EditProfileScreen() {
     setCity(me.data.city);
     setInterests(me.data.interests.join(', '));
   }, [me.data]);
+
+  useEffect(() => {
+    if (me.data?.avatarUrl) {
+      setLocalPreview(null);
+    }
+  }, [me.data?.avatarUrl]);
 
   async function pickAvatar() {
     setPickerError('');
@@ -56,11 +64,32 @@ export function EditProfileScreen() {
     }
 
     const asset = result.assets[0];
-    uploadAvatar.mutate({
-      uri: asset.uri,
-      mimeType: asset.mimeType ?? 'image/jpeg',
-      fileName: asset.fileName ?? 'avatar.jpg',
-    });
+    setLocalPreview(asset.uri);
+
+    try {
+      // Convertit HEIC / formats iOS vers JPEG compatible API.
+      const prepared = await ImageManipulator.manipulateAsync(
+        asset.uri,
+        [{ resize: { width: 1024 } }],
+        { compress: 0.85, format: ImageManipulator.SaveFormat.JPEG },
+      );
+
+      uploadAvatar.mutate(
+        {
+          uri: prepared.uri,
+          mimeType: 'image/jpeg',
+          fileName: 'avatar.jpg',
+        },
+        {
+          onError: () => {
+            setLocalPreview(null);
+          },
+        },
+      );
+    } catch {
+      setLocalPreview(null);
+      setPickerError('Impossible de préparer cette image. Réessaie avec un JPG ou PNG.');
+    }
   }
 
   function submit() {
@@ -84,6 +113,8 @@ export function EditProfileScreen() {
     (uploadAvatar.error ? errorMessage(uploadAvatar.error) : '') ||
     (update.error ? errorMessage(update.error) : '');
 
+  const avatarUri = localPreview ?? me.data?.avatarUrl;
+
   return (
     <Screen showBack title="Modifier le profil">
       <ErrorBanner message={formError} />
@@ -92,7 +123,7 @@ export function EditProfileScreen() {
         {uploadAvatar.isPending ? (
           <ActivityIndicator color={colors.brand} />
         ) : (
-          <Avatar uri={me.data?.avatarUrl} size={96} label="Avatar actuel" />
+          <Avatar uri={avatarUri} size={96} label="Avatar actuel" />
         )}
         <Pressable
           accessibilityRole="button"

@@ -29,4 +29,18 @@ describe('projects api', () => {
       items: [{ name: 'Cercle de lecture', status: 'OPEN' }],
     });
   });
+
+  it('filtre par groupId', async () => {
+    server.use(
+      http.get(`${API}/projects`, ({ request }) => {
+        const url = new URL(request.url);
+        expect(url.searchParams.get('groupId')).toBe(project.groupId);
+        return jsonOk({ items: [project], page: 1, limit: 10, total: 1, totalPages: 1 });
+      }),
+    );
+
+    await expect(listProjects({ groupId: project.groupId })).resolves.toMatchObject({
+      items: [{ groupId: project.groupId }],
+    });
+  });
 });

@@ -13,7 +13,7 @@ export function ActHubScreen() {
   return (
     <Screen
       showBrand
-      title="Débats"
+      title="Agir"
       titleVariant="wordmark"
       subtitle="Se rassembler, collaborer, construire — après avoir appris et discuté."
     >

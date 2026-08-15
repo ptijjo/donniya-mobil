@@ -1,7 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { PostDetailScreen } from '@/features/posts/screens/PostDetailScreen';
-import { API, category, categoryAxis, http, jsonOk, post } from '@/test/msw/http';
+import { API, category, categoryAxis, http, jsonOk, post, profile } from '@/test/msw/http';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 
@@ -92,6 +92,49 @@ describe('PostDetailScreen', () => {
       expect(liked).toBe(true);
       expect(saved).toBe(true);
       expect(commentLiked).toBe(true);
+    });
+  });
+
+  it('ouvre le signalement d’un commentaire', async () => {
+    server.use(
+      http.get(`${API}/posts/${post.id}`, () => jsonOk(post)),
+      http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
+      http.get(`${API}/posts/${post.id}/comments`, () => jsonOk([comment])),
+    );
+
+    const screen = renderWithProviders(<PostDetailScreen />);
+    await screen.findByText('Un commentaire utile.');
+    fireEvent.press(screen.getByTestId(`comment-report-${comment.id}`));
+
+    const { __router } = require('expo-router') as {
+      __router: { push: jest.Mock };
+    };
+    expect(__router.push).toHaveBeenCalledWith({
+      pathname: '/(app)/report',
+      params: { targetType: 'comment', targetId: comment.id },
+    });
+  });
+
+  it('ouvre le signalement de l’auteur depuis le menu', async () => {
+    const otherPost = { ...post, userId: 'cluser02example0000000000002', username: 'bob' };
+    server.use(
+      http.get(`${API}/posts/${post.id}`, () => jsonOk(otherPost)),
+      http.get(`${API}/categories`, () => jsonOk([categoryAxis, category])),
+      http.get(`${API}/posts/${post.id}/comments`, () => jsonOk([])),
+      http.get(`${API}/users/me`, () => jsonOk(profile)),
+    );
+
+    const screen = renderWithProviders(<PostDetailScreen />);
+    await screen.findByText(otherPost.body);
+    fireEvent.press(screen.getByTestId('debate-menu'));
+    fireEvent.press(screen.getByTestId('debate-report-author'));
+
+    const { __router } = require('expo-router') as {
+      __router: { push: jest.Mock };
+    };
+    expect(__router.push).toHaveBeenCalledWith({
+      pathname: '/(app)/report',
+      params: { targetType: 'user', targetId: otherPost.userId },
     });
   });
 });

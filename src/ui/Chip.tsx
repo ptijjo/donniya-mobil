@@ -8,9 +8,10 @@ type ChipProps = {
   selected?: boolean;
   onPress: () => void;
   tone?: 'day' | 'night';
+  testID?: string;
 };
 
-export function Chip({ label, selected = false, onPress, tone = 'day' }: ChipProps) {
+export function Chip({ label, selected = false, onPress, tone = 'day', testID }: ChipProps) {
   const nightTone = tone === 'night';
 
   return (
@@ -19,7 +20,7 @@ export function Chip({ label, selected = false, onPress, tone = 'day' }: ChipPro
       accessibilityState={{ selected }}
       accessibilityLabel={label}
       onPress={onPress}
-      testID={`chip-${label}`}
+      testID={testID ?? `chip-${label}`}
       style={[
         styles.chip,
         nightTone ? styles.chipNight : null,

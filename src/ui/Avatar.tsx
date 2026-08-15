@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 
+import { resolveMediaUrl } from '@/lib/media-url';
 import { colors } from '@/theme';
 
 type AvatarProps = {
@@ -23,15 +24,29 @@ export function Avatar({
   style,
 }: AvatarProps) {
   const [failed, setFailed] = useState(false);
-  const showImage = Boolean(uri) && !failed;
+  const normalized = resolveMediaUrl(uri);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [normalized]);
+
+  const showImage = Boolean(normalized) && !failed;
   const radius = size / 2;
 
   const content = showImage ? (
     <Image
-      source={{ uri: uri! }}
-      style={{ width: size, height: size, borderRadius: radius, borderWidth: 1.5, borderColor: colors.gold }}
+      key={normalized!}
+      source={{ uri: normalized! }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        borderWidth: 1.5,
+        borderColor: colors.gold,
+      }}
       contentFit="cover"
-      recyclingKey={uri!}
+      cachePolicy="none"
+      recyclingKey={normalized!}
       onError={() => setFailed(true)}
       accessibilityIgnoresInvertColors
     />

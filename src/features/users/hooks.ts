@@ -28,6 +28,9 @@ export function useUploadAvatar() {
     mutationFn: usersApi.uploadAvatar,
     onSuccess: (profile) => {
       client.setQueryData(meQueryKey, profile);
+      // Les cartes post lisent avatarUrl live — invalider pour rafraîchir l’affichage.
+      client.invalidateQueries({ queryKey: ['posts'] });
+      client.invalidateQueries({ queryKey: ['comments'] });
     },
   });
 }
